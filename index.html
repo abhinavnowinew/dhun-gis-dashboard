@@ -3,388 +3,314 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dhun × FreeDesign — Regenerative Landscape GIS & Sampling Dashboard</title>
+<title>Dhun × FreeDesign — Satellite GIS, Research Questions &amp; Evidence Programme</title>
+<meta name="description" content="Rebuilt v2: live satellite GIS at Dhun (26.7113, 75.5901), real Dhun before/after photos, test-method photos for every measurement, and research questions Q1–Q7 revisited as Measurement → Reporting → Verification.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<!-- ============ HEADER ============ -->
-<header class="site-header">
-  <div class="container header-inner">
-    <div class="logo">
-      <span class="logo-mark">DF</span>
-      <div class="logo-text">
-        <div class="logo-main">Dhun × FreeDesign</div>
-        <div class="logo-sub">Offline planning tool · Regenerative Landscape GIS Atlas</div>
-      </div>
-    </div>
-    <div class="note">Illustrative scope and fees, not a quotation. Nothing is sent or published — choices stay in this browser session.</div>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="mark">DF</span><div><b>Dhun × FreeDesign</b><small>v2 rebuilt · satellite GIS · research questions revisited</small></div></div>
+    <p class="topnote">Illustrative scope &amp; fees, not a quotation. Pilot charts are reporting prototypes, <b>not Dhun results</b>. Choices stay in this browser.</p>
   </div>
+  <nav class="tabs wrap" id="tabs">
+    <button class="tab active" data-go="satellite">🛰 Satellite GIS</button>
+    <button class="tab" data-go="evidence">📸 Real Dhun evidence</button>
+    <button class="tab" data-go="questions">🔬 Q1–Q7 revisited</button>
+    <button class="tab" data-go="tests">🧪 Test gallery C1–L1</button>
+    <button class="tab" data-go="plfa">❄ PLFA calculator</button>
+    <button class="tab" data-go="programme">₹ Programme</button>
+  </nav>
 </header>
 
-<!-- ============ NAV ============ -->
-<nav class="site-nav">
-  <div class="container">
-    <a href="#dashboard" class="nav-link active" data-view="dashboard">Regeneration Dashboard</a>
-    <a href="#gis" class="nav-link" data-view="gis">GIS Sampling Calculator</a>
-    <a href="#scope" class="nav-link" data-view="scope">Pilot Scope & Intent</a>
-    <a href="#pillars" class="nav-link" data-view="pillars">Three Pillars</a>
-    <a href="#dmrv" class="nav-link" data-view="dmrv">DMRV Framework</a>
-    <a href="#next" class="nav-link" data-view="next">Next Steps</a>
+<!-- HERO -->
+<section class="hero">
+  <img src="assets/dhun/ecology-bg.webp" alt="Dhun bioreserve landscape, Jaipur">
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow">Chak Gulabpura, Jaipur · 26.711302, 75.590133 · 500-acre existing bioreserve → 50-acre new pilot &lt;500 m away</p>
+    <h1>The last site started without a baseline.<br>This one starts with evidence.</h1>
+    <p class="hero-p">The first version of this tool drew a schematic rectangle. That was worthless for decisions. This version puts every sample on <b>live satellite imagery of the real, verified Dhun location</b>, shows <b>real Dhun before/after photography</b>, shows what each test actually looks like in the field, and rewrites every research question so it can fail.</p>
+    <div class="hero-stats">
+      <div><b>300,000+</b><span>trees at Dhun</span></div>
+      <div><b>10</b><span>freshwater bodies</span></div>
+      <div><b>600M L</b><span>rainwater harvested</span></div>
+      <div><b>180+</b><span>bird species</span></div>
+      <div><b>8°C</b><span>cooler — Dhun claim*</span></div>
+      <div><b>75 km²</b><span>watershed studied</span></div>
+    </div>
+    <p class="fine">*Existing-campus claims: dhun.life/ecology. They are context for the new pilot — <b>none of them is a pilot result</b>. The pilot has not run yet, so there are no pilot results to show. Any chart marked “prototype” illustrates the reporting format only.</p>
   </div>
-</nav>
+</section>
 
-<!-- ============ MAIN ============ -->
-<main class="site-main container">
-  <section id="dashboard" class="view active">
-    <div class="view-header">
-      <h1>Regeneration Dashboard</h1>
-      <p class="view-lead">50-acre barren pilot site &lt;500 m from Dhon — earmarked for team accommodation and future institutions. Goal: regenerate to Dhon's green, water-sufficient, food-sufficient standard before next monsoon.</p>
+<main class="wrap">
+
+  <!-- correcting box -->
+  <section class="fixbox">
+    <h2>What was wrong with v1 — and what changed</h2>
+    <div class="fixgrid">
+      <div><b>Canvas schematic, invented-looking points</b><p>Fake plot quadrants with no geography.</p><span class="now">→ Now: Leaflet + Esri World Imagery centred on the verified Google pin for Dhun, 26.711302 / 75.590133.</span></div>
+      <div><b>Research questions compressed into pills</b><p>Names, not questions. Nothing could be falsified.</p><span class="now">→ Now: Q1–Q7 each with hypothesis, exact protocol, reporting prototype, verification evidence, confounders, and what-null-result-means.</span></div>
+      <div><b>No photographs at all</b><p>No sense of what a double-ring test or a shielded logger looks like.</p><span class="now">→ Now: real Dhun photos + real published test-method photographs (credited), replacing schematic icons.</span></div>
+      <div><b>“Results” implied</b><p>Dashboard numbers read like outcomes.</p><span class="now">→ Now: hard line — existing Dhun results (sourced) vs pilot reporting prototypes (labelled, invented example data).</span></div>
+    </div>
+  </section>
+
+  <!-- SATELLITE -->
+  <section id="satellite" class="block">
+    <p class="eyebrow2">01 · Satellite GIS — toggle a layer, click any point</p>
+    <h2>Every sample, placed on real satellite imagery</h2>
+    <p class="lead">Esri World Imagery tiles centred on the verified Dhun pin. The dashed 50-acre outline is <b>indicative only</b> (offset NE of the pin, ~450 × 450 m) because the exact new-plot boundary has not been verified — the proposal is explicit that no KML/SHP/GeoJSON boundary exists yet. <b>Do not excavate from this map.</b> Replace the dashed polygon with the surveyed boundary and re-seat points inside the four confirmed strata before M1.</p>
+
+    <div class="layerbar" id="layerbar">
+      <button class="chip active" data-layer="all">All points</button>
+      <button class="chip" data-layer="soil">Soil C6 · 24 sites × 2 depths</button>
+      <button class="chip" data-layer="plfa">PLFA · 8 pairs</button>
+      <button class="chip" data-layer="retention">Retention cores · 8+6</button>
+      <button class="chip" data-layer="infiltration">Infiltration C1 · 8</button>
+      <button class="chip" data-layer="moisture">Moisture C2 · 6 logged + 12 plots</button>
+      <button class="chip" data-layer="vegetation">Transects C7 · 4×50 m</button>
+      <button class="chip" data-layer="birds">Bird points · 4</button>
+      <button class="chip" data-layer="photo">Photo points · 8</button>
+      <button class="chip" data-layer="climate">Climate C5 · 4 + station</button>
+      <button class="chip" data-layer="wells">Wells C3 · ≤3</button>
+      <button class="chip" data-layer="pilots">Pilots Q6 · 4 units</button>
     </div>
 
-    <div class="stat-grid">
-      <div class="stat-card">
-        <div class="stat-value">50 acres</div>
-        <div class="stat-label">Pilot site area (barren)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">&lt;500 m</div>
-        <div class="stat-label">Distance from Dhon campus</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">4 strata</div>
-        <div class="stat-label">Soil sampling strata (6 pts each)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">12 mo</div>
-        <div class="stat-label">Programme duration target</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">₹41 lakh</div>
-        <div class="stat-label">Indicative core programme fee</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">3</div>
-        <div class="stat-label">Key people on ground (Sunil, Vinod, + steward)</div>
-      </div>
+    <div id="map"></div>
+    <div class="mapmeta">
+      <span id="mapcount"></span>
+      <span>Basemap: Esri World Imagery (satellite). Pin: Dhun, Chak Gulabpura (Google Places geo 26.711302, 75.590133). Dashed outline: indicative 50-acre pilot footprint — <b>unverified</b>.</span>
     </div>
 
-    <div class="dashboard-row">
-      <div class="panel">
-        <h2>Pilot Scope & Intent</h2>
-        <ul class="checklist">
-          <li><strong>Regenerate to match Dhon's standard</strong> — green, water-sufficient, food-sufficient before next monsoon.</li>
-          <li><strong>Fuse traditional knowledge + technology</strong> to fast-track regeneration and build a replicable regional playbook.</li>
-          <li><strong>Water & geology broadly similar</strong> across the surrounding region — transferable learnings.</li>
-          <li><strong>School programme</strong> — 30 Dhon School students minimum, village kids from makerspace, elders from extended communities invited.</li>
-        </ul>
-        <div class="key-people">
-          <strong>Key people on the ground:</strong><br>
-          <span class="badge person">Sunil — principal driver of regeneration</span>
-          <span class="badge person">Vinod — leads most plantation work</span>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Three Pillars</h2>
-        <div class="pillar-grid">
-          <div class="pillar-card p1">
-            <span class="pillar-num">1</span>
-            <h3>Scientific documentation</h3>
-            <p>Publishable white paper (Cambridge or equivalent). Baseline was not captured rigorously at Dhon originally — this new site is the chance to do it right. Parameters: soil moisture, water retention curves, well levels, and more. Avoid the missed carbon-credit enrolment caused by lack of baseline data.</p>
-          </div>
-          <div class="pillar-card p2">
-            <span class="pillar-num">2</span>
-            <h3>Traditional knowledge + technology</h3>
-            <p>Synthesize global regenerative land practices with Dhon's existing knowledge. Soil-moisture sensors to calibrate species-specific water needs (avoid over/under-watering). Digital twin of the land bank as a planning and simulation tool.</p>
-          </div>
-          <div class="pillar-card p3">
-            <span class="pillar-num">3</span>
-            <h3>Regenerative agriculture economics</h3>
-            <p>Demonstration units showing viable unit economics for nearby farmers. 100% offtake to Dhon's hotels or partner hotels. Potential to fund farmers directly in exchange for supply-chain surety. Pilots: aquaculture/fishery, high-salinity crops, spirulina/algae, indigenous spinach.</p>
-          </div>
-        </div>
-      </div>
+    <div class="strata">
+      <div class="stratum" style="--c:#2f7fc4"><b>Stratum 1 — Pond / earthworks</b><p>6 soil sites. Deepest disturbance; baseline before any excavation. Staff gauge + stage–volume survey here.</p></div>
+      <div class="stratum" style="--c:#e79a1e"><b>Stratum 2 — Proposed grading</b><p>6 soil sites. Where excavated mud may be reused — only after salinity/sodicity testing.</p></div>
+      <div class="stratum" style="--c:#5da832"><b>Stratum 3 — Productive / planting</b><p>6 soil sites + the 12-plot cover trial + production pilots. Equal-irrigation pairs live here.</p></div>
+      <div class="stratum" style="--c:#0fa3a3"><b>Stratum 4 — Undisturbed reference</b><p>6 soil sites. The comparator that makes change claims defensible. Do not “improve” it mid-trial.</p></div>
     </div>
 
-    <div class="dashboard-row">
-      <div class="panel full">
-        <h2>DMRV Framework — at a glance</h2>
-        <div class="dmrv-row">
-          <div class="dmrv-col">
-            <h4>Measure</h4>
-            <p>What is changing — soil, water, biodiversity. Georeferenced baseline before earthworks; chain of custody on every record.</p>
-          </div>
-          <div class="dmrv-col">
-            <h4>Report</h4>
-            <p>Formats accessible to both farmers and scientific peers. Maps, trends, unit economics, uncertainty.</p>
-          </div>
-          <div class="dmrv-col">
-            <h4>Verify</h4>
-            <p>Replicability in similar landscapes. Ecological Restoration Alliance (ERA, US-based) already engaged and interested in independent verification.</p>
+    <figure class="widefig">
+      <img src="assets/dhun/dhun-and-jaipur.jpg" alt="Dhun and Jaipur temperature context map from dhun.life">
+      <figcaption><b>Real Dhun result (existing campus, not the pilot):</b> Dhun’s own Jaipur temperature mapping, published at dhun.life/ecology, is the evidence behind its “up to 8°C cooler” claim. Q3/C5 in the pilot must reproduce this properly — paired shielded loggers, co-location checks, matched siting — and must not simply inherit the 8°C figure. Satellites give land-surface temperature; the pilot measures <i>air</i> temperature. They are different variables.</figcaption>
+    </figure>
+  </section>
+
+  <!-- REAL DHUN EVIDENCE -->
+  <section id="evidence" class="block">
+    <p class="eyebrow2">02 · Real photography — existing Dhun (2013 → 2025)</p>
+    <h2>What regeneration at Dhun actually looks like</h2>
+    <p class="lead">All photographs below are Dhun’s own, from dhun.life/ecology. Drag the slider: the same land, twelve years apart. This is the standard the 50-acre pilot is meant to match before next monsoon — and the reason a pre-earthworks baseline matters: Dhun’s team reports the original site missed carbon enrolment for lack of a rigorous baseline.</p>
+
+    <div class="ba" id="ba">
+      <img class="ba-after" src="assets/dhun/after.jpg" alt="Dhun after restoration, 2025">
+      <div class="ba-clip" id="baClip"><img src="assets/dhun/before.jpg" alt="Dhun before restoration, 2013"></div>
+      <span class="ba-tag left">2013 · before</span><span class="ba-tag right">2025 · after</span>
+      <div class="ba-handle" id="baHandle">⇆</div>
+      <input type="range" id="baRange" min="2" max="98" value="50" aria-label="Before after slider">
+    </div>
+    <p class="caption">Before/after slider: Dhun’s published 2013 vs 2025 imagery (dhun.life). The pilot’s repeat photography uses 8 fixed photo points (C7) so this comparison can be made honestly, same point, same season, same effort.</p>
+
+    <div class="photogrid">
+      <figure><img src="assets/dhun/ecology-bg.webp" alt="Dhun bioreserve"><figcaption><b>Existing bioreserve today.</b> 500 acres, 300,000+ trees, 4 food forests (dhun.life).</figcaption></figure>
+      <figure><img src="assets/dhun/soil.jpg" alt="Soil and water restoration at Dhun"><figcaption><b>Soil &amp; water works.</b> 9–10 water bodies, ~600M litres harvested; watershed programme: 75 km² studied, 60 farm ponds built (~2.5M L each).</figcaption></figure>
+      <figure><img src="assets/dhun/restoring.jpg" alt="Restoration work at Dhun"><figcaption><b>Community restoration.</b> Forest Project: 5,000+ native trees on degraded commons so far, goal 1M — stewards including the pilot’s Sunil (driver) and Vinod (plantation lead) work in this tradition.</figcaption></figure>
+      <figure><img src="assets/dhun/starting.jpg" alt="Dhun starting point"><figcaption><b>Starting point.</b> Degraded, saline, effectively waterless land with &lt;30 trees. The new 50-acre plot is described in identical terms — barren, &lt;500 m away.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section id="questions" class="block">
+    <p class="eyebrow2">03 · Research questions revisited</p>
+    <h2>Q1–Q7, rewritten so each one can be wrong</h2>
+    <p class="lead">Each question now states: the falsifiable claim → how it is measured (with the test photo) → how it will be reported (prototype chart, labelled) → what independent verification opens (specific files) → confounders → what a null or adverse result would mean. “Pilot result” does not exist yet for any of these — reporting panels show the <i>form</i> of evidence, with invented example data.</p>
+
+    <!-- Q1 -->
+    <article class="qcard" id="q1">
+      <header><span class="qno">Q1</span><div><h3>Where does the land hold water — and does management improve it?</h3><p class="hyp">Hypotheses H1–H3 (Jehne “soil carbon sponge”, tested not assumed): cover improves infiltration (H1); cover increases/prolongs root-zone moisture after equal rain/irrigation (H2); plant-available water capacity differs between paired plots (H3). Minasny &amp; McBratney (2018): organic-matter effects on available water can be small and texture-dependent — so a null result is a publishable result.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/tests/infiltration.jpg" alt="Double-ring infiltration test"><figcaption><b>C1 · Infiltration (single-ring, mm/hr)</b> — 6 sentinel plots + 2 reference, before treatment &amp; ~M10, adjacent undisturbed points, antecedent moisture logged. <i>Real method photo: IITA infiltrometer training (CC BY-NC-SA, africarising).</i></figcaption></figure>
+        <figure><img src="assets/tests/moisture.jpg" alt="Soil moisture probe installation"><figcaption><b>C2 · Moisture</b> — 6 logged probes @ ~15 cm (15–60 min) in sentinel pairs; all 12 plots handheld @ 0–15 &amp; 15–30 cm fortnightly + 24–48 h after rain/irrigation. Calibrated vs gravimetric, esp. in saline soil. <i>Real method photo: CIMMYT soil-moisture installation, Nepal (CC BY-NC-SA).</i></figcaption></figure>
+        <figure><img src="assets/tests/soilcore.jpg" alt="Intact soil core sampling"><figcaption><b>C2/C6 · Retention curves</b> — 8 intact baseline cores (6 sentinel + 2 contrasting strata), suctions incl. field capacity (−10/−33 kPa) &amp; −1,500 kPa; 6 repeat cores ~M10–11 if lab quote allows. <i>Real method photo: CSIRO soil coring in plantation (CC BY 3.0, T.Grove).</i></figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>As photographed: ring infiltration, logged + handheld moisture, lab retention curves → plant-available water capacity (mm over stated root depth) = θ<sub>FC</sub> − θ<sub>WP</sub> integrated — a <i>capacity</i>, not today’s water. EC recorded alongside (salt causes osmotic stress; neither number proves crop-accessible water).</p></div>
+        <div><b>Report — prototype</b><div class="chartbox"><svg viewBox="0 0 520 190" role="img" aria-label="Prototype moisture versus rainfall chart with invented example data"><line x1="45" y1="160" x2="500" y2="160" stroke="#bbb"/><line x1="45" y1="20" x2="45" y2="160" stroke="#bbb"/><text x="48" y="178" font-size="10" fill="#666">Months →</text><text x="6" y="60" font-size="10" fill="#666" transform="rotate(-90 12 90)">Moisture %</text><polyline fill="none" stroke="#2e7d5b" stroke-width="2.5" points="50,120 110,95 170,105 230,70 290,85 350,55 410,75 490,60"/><polyline fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 3" points="50,130 110,110 170,118 230,95 290,100 350,88 410,92 490,85"/><rect x="215" y="45" width="6" height="115" fill="#4a90d9" opacity=".7"/><rect x="335" y="30" width="6" height="130" fill="#4a90d9" opacity=".7"/><text x="190" y="35" font-size="11" fill="#2e7d5b">— cover (example)</text><text x="190" y="50" font-size="11" fill="#b45309">- - control (example)</text><text x="200" y="175" font-size="10" fill="#4a90d9">rain bars (example)</text></svg><p class="proto">PROTOTYPE — invented example data showing reporting form only. Not a Dhun result. All 6 pair contrasts + uncertainty/n reported; repeated readings are not independent replicates.</p></div></div>
+        <div><b>Verify</b><p>Raw logger files, gravimetric calibration, EC, sample IDs + chain of custody, lab curves, ring geometry/volumes/timing sheets, treatment &amp; equal-irrigation logs, photos. Independent reviewer (ERA invited) audits — does not collect what it verifies.</p></div>
+      </div>
+      <p class="falsify"><b>Confounders:</b> texture, initial moisture, shade, irrigation error, compaction. <b>If H1–H3 fail:</b> publish the null, keep cover only if agronomically justified, and do not claim a “sponge” effect. Jehne’s broader claim (restoration substituting for emissions cuts) is explicitly <b>not</b> adopted — IPCC AR6: sustained emissions reductions remain necessary.</p>
+    </article>
+
+    <!-- Q2 -->
+    <article class="qcard" id="q2">
+      <header><span class="qno">Q2</span><div><h3>How does the new water body affect storage and nearby wells?</h3><p class="hyp">Claim under test: stage, storage and well levels change <i>relative to rainfall and pumping</i> — not “the pond recharged the aquifer”. One monsoon + short pre-period is observational.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/tests/well.jpg" alt="Measuring well depth and pond staff gauge"><figcaption><b>C3/C4 · Wells &amp; staff gauge</b> — ≤3 existing wells monthly from fixed surveyed datum (dip meter, pumping log); pond stage weekly in first wet season, then monthly; basic quality pre/post-monsoon. <i>Real method photo: electric dip-meter reel (CC BY-SA 3.0, via Wikimedia).</i></figcaption></figure>
+        <figure><img src="assets/dhun/soil.jpg" alt="Dhun water bodies"><figcaption><b>Context (real):</b> Dhun’s existing campus harvests ~600M L across 9–10 water bodies. The pilot pond is new — its mud is reused to level the micro-settlement only after testing and engineering sign-off.</figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>Pre-excavation terrain/drainage survey → stage–area–volume curve → weekly/monthly stage, rain, pumping, withdrawals (C4, L/event). Water balance ΔS = P + inflows − ET − seepage − withdrawals − outflow; unmeasured terms shown as residual, never forced closed.</p></div>
+        <div><b>Report — prototype</b><div class="chartbox"><svg viewBox="0 0 520 190" role="img" aria-label="Prototype aligned stage rainfall and well level chart with invented example data"><line x1="45" y1="160" x2="500" y2="160" stroke="#bbb"/><line x1="45" y1="20" x2="45" y2="160" stroke="#bbb"/><polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="50,140 140,120 230,80 320,65 410,90 490,110"/><polyline fill="none" stroke="#7c3aed" stroke-width="2.5" points="50,95 140,98 230,88 320,75 410,82 490,88"/><rect x="220" y="40" width="7" height="120" fill="#4a90d9" opacity=".6"/><rect x="300" y="25" width="7" height="135" fill="#4a90d9" opacity=".6"/><text x="70" y="40" font-size="11" fill="#0284c7">— pond stage (example)</text><text x="70" y="56" font-size="11" fill="#7c3aed">— well level (example)</text></svg><p class="proto">PROTOTYPE — invented example data. Aligned stage / rain / pumping / well timelines with stage–volume assumptions printed on the chart. Depth-to-water fall/rise alone never reported as “recharge volume”.</p></div></div>
+        <div><b>Verify</b><p>Original + post-work surveys, datum, gauge photos, dip sheets, meter checks, pumping logs (times since pumping), lab certs. If no reference well is accessible, the gap is printed on the chart.</p></div>
+      </div>
+      <p class="falsify"><b>Gate:</b> no excavation in any area until its baseline is archived read-only and scientifically + engineeringly signed off. Urgent safety work excepted. If the pre-period is impossible, mark before/after attribution <b>void</b> for that area — do not backfill.</p>
+    </article>
+
+    <!-- Q3 -->
+    <article class="qcard" id="q3">
+      <header><span class="qno">Q3</span><div><h3>Are habitat and local microclimate changing?</h3><p class="hyp">Claim under test: cover/species composition and paired air temperature/RH differ between matched project and reference locations. A sighting ≠ a trend; ΔT alone ≠ “restoration caused cooling”; shade vs evapotranspiration cannot be separated with 2 pairs.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/tests/vegetation.jpg" alt="Vegetation transect and quadrat survey"><figcaption><b>C7 · Habitat</b> — 4×50 m transects with fixed quadrats, 4 bird-count points, 8 fixed photo points; matched effort, wet/dry repeats, observer + weather logged. <i>Real method photo: NPS vegetation quadrat + tape, Katmai (CC BY-NC).</i></figcaption></figure>
+        <figure><img src="assets/tests/climate.jpg" alt="Paired shielded temperature humidity loggers"><figcaption><b>C5 · Microclimate</b> — 4 shielded loggers @ ~1.5 m (2 project / 2 reference), 15-min T/RH, 24–48 h co-location before &amp; after, monthly service; rain + wind at station. <i>Real photo: Stevenson-screen climate station (CC BY-NC-ND).</i></figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>Plant cover % + species/morphospecies per quadrat; bird species + counts per fixed effort; repeat photos. Temperature: matched topography/exposure/surface, documented shade, height, photos.</p></div>
+        <div><b>Report</b><p>Distributions &amp; matched-pair differences by day/night, season, rain, wind, shade — with missing-data flags. Satellite LST, if used, labelled as a different variable supplementing (never replacing) ground air-T. No regional cooling estimate from 2 pairs.</p></div>
+        <div><b>Verify</b><p>Observer sheets (effort/time/conditions), ID photos, coordinates (sensitive locations restricted), raw logger files, calibration/co-location records, siting photos.</p></div>
+      </div>
+      <p class="falsify"><b>Bioaerosols:</b> literature/feasibility only with ERA or another researcher — no collection, no campaign, no cooling claim in core scope. <b>Optional module</b> designs that future study (§ programme). Pollinator plots, camera traps, acoustics: add only after specialist design + separate budget; their absence shows as a visible data gap.</p>
+    </article>
+
+    <!-- Q4 -->
+    <article class="qcard" id="q4">
+      <header><span class="qno">Q4</span><div><h3>Does an agreed soil-cover practice improve water behaviour without harming the chosen species?</h3><p class="hyp">Design: 3 blocks matched on soil/slope/aspect/crop × 2 species × 2 treatments (local cover/mulch vs normal practice, randomised) = 12 plots, 6 within-species pairs. Equal logged irrigation within each pair. Sensor-triggered irrigation is <i>not</i> part of this causal comparison.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/tests/moisture.jpg" alt="Moisture probe in trial plot"><figcaption><b>Sentinel species plots carry the 6 fixed probes;</b> all 12 plots handheld-checked fortnightly. Same irrigation litres per pair, logged per plant.</figcaption></figure>
+        <figure><img src="assets/tests/infiltration.jpg" alt="Infiltration test in trial plot"><figcaption><b>Pre-treatment &amp; ~M10 infiltration</b> on the same plots, same ring protocol — the H1 endpoint paired with H2 moisture.</figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>Survival, growth, moisture (2 depths), infiltration, litres per surviving plant, labour hours. Pre-agreed safety thresholds: stop/redesign if plant health suffers in either arm.</p></div>
+        <div><b>Report — prototype</b><div class="chartbox"><svg viewBox="0 0 520 170" role="img" aria-label="Prototype paired plot contrast chart with invented example data"><line x1="60" y1="140" x2="500" y2="140" stroke="#bbb"/><rect x="90" y="70" width="34" height="70" fill="#2e7d5b"/><rect x="130" y="95" width="34" height="45" fill="#b45309"/><rect x="200" y="55" width="34" height="85" fill="#2e7d5b"/><rect x="240" y="88" width="34" height="52" fill="#b45309"/><rect x="310" y="80" width="34" height="60" fill="#2e7d5b"/><rect x="350" y="100" width="34" height="40" fill="#b45309"/><text x="400" y="70" font-size="11" fill="#2e7d5b">■ cover (example)</text><text x="400" y="88" font-size="11" fill="#b45309">■ control (example)</text><text x="80" y="158" font-size="10" fill="#666">Pair 1 (Block 1)</text><text x="190" y="158" font-size="10" fill="#666">Pair 2</text><text x="300" y="158" font-size="10" fill="#666">Pair 3</text></svg><p class="proto">PROTOTYPE form: per-pair treatment-minus-control contrasts, all 6 pairs shown, n=3 blocks, range/uncertainty stated. 3 blocks = exploratory, not a power guarantee. Plot size/power set only after site walk.</p></div></div>
+        <div><b>Verify</b><p>Randomisation record, treatment dates, equal-irrigation logs, plant inventory, calibration, photos, departures logged. No fertiliser in one arm only.</p></div>
+      </div>
+      <p class="falsify"><b>Decision rule:</b> adopt cover only if water behaviour improves (or holds) <i>and</i> survival/growth/labour do not worsen. A changed practice is an intervention record — not proof of improvement.</p>
+    </article>
+
+    <!-- Q5 -->
+    <article class="qcard" id="q5">
+      <header><span class="qno">Q5</span><div><h3>Which land-use configuration can the water budget actually support?</h3><p class="hyp">Claim under test: at least two agreed scenarios (e.g. native planting vs aquaculture expansion) can be compared on measured values — labelled estimates where unmeasured — and the unsupported one rejected before capital is spent.</p></div></header>
+      <div class="mrv two">
+        <div><b>Measure / model inputs</b><p>Surveyed catchment, pond stage–volume, well levels, plot water demand (L/kg/event), land-use zones from the satellite GIS above. Every input tagged measured / modelled / unknown, with date &amp; version.</p></div>
+        <div><b>Report — try the comparison</b>
+          <div class="scen">
+            <div class="fieldrow"><label>Usable pond storage (ML, assumption)</label><input type="number" id="scStorage" value="18"></div>
+            <div class="fieldrow"><label>Annual demand — planting (ML)</label><input type="number" id="scPlant" value="9"></div>
+            <div class="fieldrow"><label>Annual demand — aquaculture (ML)</label><input type="number" id="scAqua" value="14"></div>
+            <div class="scenout" id="scOut"></div>
+            <p class="proto">Planning estimate from labelled assumptions — not an engineered hydrological design, not a measured impact. Change the numbers: the verdict updates.</p>
           </div>
         </div>
-        <div class="dmrv-note"><strong>Sequence:</strong> Develop water body first; use excavated mud to level and landscape the site into a 50–60 acre micro-settlement. No fish stocked until facilities, expertise, permits and separate capital are approved.</div>
+        <div><b>Verify</b><p>Boundary &amp; survey sources, dated GIS layers, formulae, scenario versions, decision record (who approved, dissent noted). Zones are hypotheses until surveyed + agreed; earthworks remain under the Q2 hold.</p></div>
+      </div>
+      <p class="falsify"><b>Zoning sequence (per proposal §6A):</b> baseline → interpret patterns → draft zones (water/buffer · reference/habitat · restoration · productive · infrastructure · investigation/no-disturbance) → test ≥2 scenarios → approve with rights/consent recorded. LDN hierarchy: avoid → reduce → reverse degradation. PRODUCTIVE planting ≠ SER ecological restoration — different objectives, different evidence.</p>
+    </article>
+
+    <!-- Q6 -->
+    <article class="qcard" id="q6">
+      <header><span class="qno">Q6</span><div><h3>Which units earn a margin a nearby farmer can reproduce?</h3><p class="hyp">Claim under test: for ≤2 selected pilots (from 4 screened), fully-costed operating margin and break-even — family labour at an agreed shadow wage — survive a downside scenario. All 4 pilots are <i>not</i> promised as operating facilities.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/tests/aquaculture.jpg" alt="Aerated aquaculture pond near Eluru, India"><figcaption><b>Real photo (Wikimedia Commons):</b> aeration systems in an aqua pond near Eluru, India — the aquaculture pilot form. Fish welfare (L1) gates stocking: daily mortality, DO, temperature, feed; no stocking until facilities, expertise, permits &amp; capital approved.</figcaption></figure>
+        <figure><img src="assets/tests/spirulina.jpg" alt="Spirulina algae pond"><figcaption><b>Spirulina/algae pilot form</b> — food-safety review required (FAO). <i>Real photo: spirulina ponds, India (PWRDF, CC BY).</i> Salinity crops &amp; indigenous spinach screened for EC fit, water demand and local practice baseline (C8/C9).</figcaption></figure>
+        <figure><img src="assets/dhun/soil.jpg" alt="Dhun food forests and production"><figcaption><b>Context (real):</b> Dhun’s 4 food forests. Pilot economics must beat the farmer’s current practice, not a spreadsheet.</figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>Per unit/cycle: area, seed/stock, water &amp; energy, all cash inputs, hired + family labour hours, losses/rejections, saleable kg, realised price, transport. Establishment capex separate from operating costs.</p></div>
+        <div><b>Report</b><p>Spatial unit-economics view per plot: production, inputs, cost, water/kg, downside scenario. <b>Teaching example only:</b> 100 kg × ₹50 = ₹5,000; cash variable ₹2,000; labour valued ₹1,000; allocated opex ₹500 → operating margin ₹1,500; break-even ₹35/kg. Invented numbers — demonstrating the arithmetic, not a forecast.</p></div>
+        <div><b>Verify</b><p>Receipts, timesheets, calibrated water readings, harvest/rejection records, invoices, ledger formulae — with farmer consent. Capex, financing, depreciation shown separately from cash operating margin.</p></div>
+      </div>
+      <p class="falsify"><b>Gate:</b> a pilot that only works at zero-valued family labour, or before rejection losses, is rejected/redesigned at the M6 gate — however good the yield looks.</p>
+    </article>
+
+    <!-- Q7 -->
+    <article class="qcard" id="q7">
+      <header><span class="qno">Q7</span><div><h3>Can hotel demand support production — on a fair farmer agreement?</h3><p class="hyp">Claim under test: documented weekly hotel volumes/seasonality/specs/prices cover actual saleable pilot output under a <i>signed</i> term sheet. Objective is 100% offtake of acceptable produce — but an expression of interest is not offtake.</p></div></header>
+      <div class="qgrid">
+        <figure><img src="assets/dhun/restoring.jpg" alt="Community and production at Dhun"><figcaption><b>Context (real):</b> Dhun hotels/partners are the intended buyers. Demand is documented first; pilots are sized to it — not the reverse.</figcaption></figure>
+      </div>
+      <div class="mrv">
+        <div><b>Measure</b><p>Buyer volumes by week/season, quality specs, indicative prices, delivery &amp; approval process vs actual saleable output, rejections, payment timeliness (C10/C11).</p></div>
+        <div><b>Report</b><p>Demand-vs-supply calendar + anonymised traceability dashboard. Every quantity labelled: <i>estimated · quoted · signed · delivered</i>. Farmer financing (if any) modelled with source of funds, repayment, crop-failure risk, insurance, exit disclosed — legal/tax advice required; no unfair exclusivity or compulsory debt. Funding itself is <b>not</b> in the programme fee.</p></div>
+        <div><b>Verify</b><p>Signed POs/contracts, buyer confirmations, delivery notes, acceptance/rejection records, payments. Governance cards C11–C13: pay, safety, skills, consent, grievance trail — restricted, aggregated, never publish small-group responses.</p></div>
+      </div>
+      <p class="falsify"><b>Rule:</b> nothing is described as “assured offtake” before a signed buyer commitment covering quantity, price/formula, quality, delivery, rejection, payment and buyer-failure/surplus handling.</p>
+    </article>
+  </section>
+
+  <!-- TEST GALLERY -->
+  <section id="tests" class="block">
+    <p class="eyebrow2">04 · Test gallery — measurement cards C1–L1</p>
+    <h2>What each test is, where it sits, what proves it</h2>
+    <p class="lead">Roles: SL scientific lead · ST soil/water tech · BS biodiversity specialist · SS site steward · PL pilot lead · SG social/safeguards · DL GIS/data · FL finance · IR independent reviewer (never verifies own data). Status: <b>CORE</b> included year-1 · <b>CONDITIONAL</b> if activity + safety/consent gates met · <b>NOT YET</b> no such activity confirmed.</p>
+    <div class="testgrid" id="testgrid"></div>
+    <p class="caption">Photos: Dhun (real, dhun.life) where credited; all test photos are <b>real published photographs</b> (IITA, CIMMYT, CSIRO, NPS, PWRDF, Wikimedia contributors — licences in assets/tests/*.txt and footer). They show the <i>method</i> elsewhere; for verification they must still be replaced by GPS-tagged Dhun field/lab photographs of the actual pilot tests. A blank/unknown is never reported as zero or success.</p>
+  </section>
+
+  <!-- PLFA -->
+  <section id="plfa" class="block">
+    <p class="eyebrow2">05 · PLFA — existing plot vs new plot</p>
+    <h2>PLFA microbial profiling: why “baseline” only works on the new plot</h2>
+    <div class="plfag">
+      <figure><img src="assets/tests/plfa-lab.jpg" alt="Frozen soil samples prepared for PLFA laboratory analysis"><figcaption><b>Field collection:</b> profile pit, depth-labelled samples — then frozen custody to lab, matched baseline/repeat pairs. <i>Real photo: CSIRO soil profile &amp; samples (CC BY 3.0).</i> Broad community markers only — not species ID, not proof of stable carbon.</figcaption></figure>
+      <div>
+        <div class="vs">
+          <div class="vscol bad"><b>Existing Dhun plot</b><p>No rigorously captured pre-intervention baseline (and no frozen PLFA archive). Sampling now gives a <b>contemporary snapshot</b> — useful for status, <b>not</b> a before/after baseline. Any “change” claim would be unfounded. This is the exact failure that cost carbon enrolment.</p></div>
+          <div class="vscol good"><b>New 50-acre plot</b><p>8 paired locations sampled at baseline (M1, pre-disturbance hold) + matched repeat. Frozen custody, same season/strata where possible. <b>Cannot be retrofitted</b> — if M1 is missed, the option dies. That is a scientific constraint, not a sales deadline.</p></div>
+        </div>
+        <div class="calc">
+          <h3>PLFA cost calculator</h3>
+          <div class="fieldrow"><label>Total assays (even, min 4)</label><input type="number" id="plAssays" value="16" min="4" step="2"><span>assays</span></div>
+          <div class="fieldrow"><label>Lab price / assay</label><input type="number" id="plPrice" value="18940"><span>₹ excl. GST</span></div>
+          <div class="fieldrow"><label>Handling allowance</label><input type="number" id="plHandling" value="100000"><span>₹ provisional</span></div>
+          <div class="fieldrow"><label>GST (illustrative)</label><input type="number" id="plGst" value="18"><span>%</span></div>
+          <div class="resrow"><span>Assays × price</span><b id="rAssay"></b></div>
+          <div class="resrow"><span>+ Handling</span><b id="rHandling"></b></div>
+          <div class="resrow total"><span>PLFA before tax</span><b id="rBefore"></b></div>
+          <div class="resrow"><span>GST</span><b id="rGst"></b></div>
+          <div class="resrow total"><span>Incl. tax (illustrative)</span><b id="rTotal"></b></div>
+          <p class="proto">Default: 16 assays (8 baseline + 8 repeat) × ₹18,940 = ₹3,03,040 + ₹1,00,000 = ₹4,03,040 before tax. Supplier listing 14–21 days; frozen dispatch + lab capacity must be agreed in writing. Sample count = baseline + repeat total, not per round.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ GIS CALCULATOR ============ -->
-  <section id="gis" class="view">
-    <div class="view-header">
-      <h1>GIS Sampling Calculator</h1>
-      <p class="view-lead">See exactly how sampling is laid out on the GIS for each test — PLFA baseline, soil, water, infiltration, vegetation — for existing and new plots. Assay counts round to the nearest even number (minimum 4).</p>
+  <!-- PROGRAMME -->
+  <section id="programme" class="block">
+    <p class="eyebrow2">06 · Programme, cost &amp; timeline</p>
+    <h2>Core ₹41 lakh (M1–M12) · optional modules are incremental, gated, and some cannot be retrofitted</h2>
+    <p class="lead">Indicative planning allowances, not vendor quotations — lab (₹2L) and instrument (₹5L) provisions sit <i>inside</i> the core and must be validated against written quotes before the full package is promised. No general contingency. If quotes exceed provisions: approve a variation or reduce scope — protect the pre-earthworks baseline first.</p>
+    <div class="progg">
+      <div class="progcard core"><b>Core programme — ₹41,00,000</b><p>Baseline, research &amp; private dMRV: pre-earthworks evidence, field + lab monitoring, GIS atlas (Layer 0–7), 4 workshops, science integration, 4 pilot feasibility screens + up to 2 designs, manuscript + reviewer coordination.</p><p class="milestones">Milestones inside the ₹41L: ₹11L on appointment (M1–2) · ₹10L after baseline/atlas acceptance · ₹10L at M6 gate · ₹10L on final handover (+GST).</p></div>
+      <div class="progcard"><b>PLFA profiling — ₹4,03,040</b><p>Calculator above. Requires M1 baseline hold + frozen custody. Start fixed M1.</p></div>
+      <div class="progcard"><b>Expanded hydrology — ₹4,50,000</b><p>More stations, intact-core retention, repeat work. Requires pre-earthworks baseline. Start fixed M1.</p></div>
+      <div class="progcard"><b>Carbon methodology feasibility — ₹3,50,000</b><p>Eligibility/methodology review only. No credits, registry, validation or issuance. From M2.</p></div>
+      <div class="progcard"><b>Advanced cooling study design — ₹3,00,000</b><p>Literature + research design (bioaerosol hypotheses). No collection/campaign. From M3.</p></div>
+      <div class="progcard"><b>Production platform — ₹6,00,000</b><p>Automated feeds/integration/hardening beyond private prototype; hosting extra. Only after M7 gate. From M8.</p></div>
     </div>
-
-    <div class="gis-layout">
-      <!-- Map canvas -->
-      <div class="map-panel">
-        <div class="map-toolbar">
-          <label class="toolbar-label">Test layer</label>
-          <select id="testLayer" class="toolbar-select">
-            <option value="all">All sampling points</option>
-            <option value="plfa">PLFA microbial profiling (8 pairs)</option>
-            <option value="soil">Soil carbon &amp; land condition (24 sites × 2 depths)</option>
-            <option value="bulk">Bulk-density cores (48)</option>
-            <option value="retention">Retention curves — intact cores (8 base + 6 repeat)</option>
-            <option value="infiltration">Infiltration tests (8 + 2 reference)</option>
-            <option value="moisture">Moisture probes (6 logged) + handheld (12 plots)</option>
-            <option value="vegetation">Vegetation transects (4 × 50 m)</option>
-            <option value="birds">Bird-count points (4)</option>
-            <option value="photo">Photo points (8)</option>
-            <option value="climate">Climate loggers (4) + weather station</option>
-            <option value="wells">Wells (up to 3)</option>
-          </select>
-          <span class="plot-info">50-acre pilot plot · 4 strata · 6 points per stratum</span>
-        </div>
-        <canvas id="gisMap" width="700" height="520"></canvas>
-        <div class="map-legend" id="mapLegend"></div>
-        <div class="map-hint">Strata: Pond/Earthworks · Grading · Productive/Planting · Undisturbed Reference. Toggle a test layer above to see exactly where each sample sits.</div>
-      </div>
-
-      <!-- Calculator panel -->
-      <div class="calc-panel">
-        <div class="calc-card">
-          <h2>PLFA Microbial Profiling — Baseline Cost</h2>
-          <p class="calc-desc">8 paired locations at baseline and matched repeat by default. Total assays must be even. This is not species identification or proof of stable carbon.</p>
-
-          <div class="field-row">
-            <label>Total PLFA assays (even)</label>
-            <input type="number" id="plfaAssays" value="16" min="4" step="2">
-            <span class="unit">assays</span>
-          </div>
-
-          <div class="field-row">
-            <label>Lab price per assay (₹)</label>
-            <input type="number" id="plfaPrice" value="18940" min="0">
-            <span class="unit">₹ / assay</span>
-          </div>
-
-          <div class="field-row">
-            <label>Handling allowance (₹)</label>
-            <input type="number" id="plfaHandling" value="100000" min="0">
-            <span class="unit">₹ provisional</span>
-          </div>
-
-          <div class="field-row">
-            <label>Assumed GST (%)</label>
-            <input type="number" id="plfaGst" value="18" min="0" max="100" step="0.1">
-            <span class="unit">% illustrative</span>
-          </div>
-
-          <hr class="calc-divider">
-
-          <div class="result-row">
-            <span class="result-label">Assay cost</span>
-            <span class="result-value" id="resAssayCost">₹3,03,040</span>
-          </div>
-          <div class="result-row">
-            <span class="result-label">+ Handling allowance</span>
-            <span class="result-value" id="resHandling">₹1,00,000</span>
-          </div>
-          <div class="result-row total">
-            <span class="result-label">PLFA before tax</span>
-            <span class="result-value" id="resPlfaTotal">₹4,03,040</span>
-          </div>
-          <hr class="calc-divider">
-          <div class="result-row">
-            <span class="result-label">Estimated GST @ 18%</span>
-            <span class="result-value" id="resGst">₹72,547</span>
-          </div>
-          <div class="result-row total">
-            <span class="result-label">Estimated total incl. tax</span>
-            <span class="result-value big" id="resGrandTotal">₹4,75,587</span>
-          </div>
-
-          <div class="calc-footnote">
-            16 assays: 8 baseline + 8 matched repeats. 16 × ₹18,940 = ₹3,03,040; + ₹1,00,000 handling = ₹4,03,040 before tax.<br>
-            Supplier lists ₹18,940 per soil sample excluding GST, 14–21 days. Sample count is total baseline + repeat, not per round. Frozen dispatch and lab capacity must be agreed.
-          </div>
-        </div>
-
-        <div class="calc-card">
-          <h2>Existing vs New Plot — Baseline Status</h2>
-          <table class="compare-table">
-            <thead>
-              <tr><th>Item</th><th>Existing plot (Dhon)</th><th>New 50-acre pilot</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Rigorous baseline captured</td><td><span class="badge bad-no">No — limited</span></td><td><span class="badge bad-yes">Yes — planned</span></td></tr>
-              <tr><td>Georeferenced soil sampling</td><td><span class="badge bad-no">Partial</span></td><td><span class="badge bad-yes">24 sites × 2 depths</span></td></tr>
-              <tr><td>Carbon-credit readiness</td><td><span class="badge bad-no">Missed enrolment</span></td><td><span class="badge bad-yes">Baseline first</span></td></tr>
-              <tr><td>Water body developed first</td><td><span class="badge bad-no">—</span></td><td><span class="badge bad-yes">Yes — mud reused</span></td></tr>
-              <tr><td>Independent verification (ERA)</td><td><span class="badge bad-no">Reported</span></td><td><span class="badge bad-yes">Engaged</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="timeline">
+      <div><span>M1</span><b>Baseline hold</b><p>GIS + sampling before any disturbance</p></div>
+      <div><span>M2</span><b>Protocol review</b><p>IR/ERA review point</p></div>
+      <div><span>M3–6</span><b>Pilots screened</b><p>≤2 chosen; cover trial running</p></div>
+      <div><span>M6</span><b>DMRV gate</b><p>Sample audit; go/no-go</p></div>
+      <div><span>M7</span><b>Prototype gate</b><p>Platform decision</p></div>
+      <div><span>M10–11</span><b>Repeats</b><p>Infiltration, retention, soil, PLFA</p></div>
+      <div><span>M12</span><b>Handover</b><p>White-paper manuscript + findings memo</p></div>
     </div>
-  </section>
-
-  <!-- ============ SCOPE ============ -->
-  <section id="scope" class="view">
-    <div class="view-header">
-      <h1>Pilot Scope & Intent</h1>
-      <p class="view-lead">The 50-acre barren site &lt;500 m from Dhon, earmarked for team accommodation and future institutions.</p>
-    </div>
-    <div class="scope-grid">
-      <div class="scope-card">
-        <h3>Site</h3>
-        <p>50-acre barren site, less than 500 meters from Dhon. Earmarked for team accommodation and future institutions.</p>
-      </div>
-      <div class="scope-card">
-        <h3>Goal</h3>
-        <p>Regenerate to match Dhon's green, water-sufficient, food-sufficient standard before next monsoon.</p>
-      </div>
-      <div class="scope-card">
-        <h3>Approach</h3>
-        <p>Fuse traditional knowledge with technology to fast-track regeneration and develop a replicable regional playbook.</p>
-      </div>
-      <div class="scope-card">
-        <h3>Conditions</h3>
-        <p>Water and geology conditions broadly similar across the surrounding region — learnings transfer.</p>
-      </div>
-      <div class="scope-card people-card">
-        <h3>Key people on the ground</h3>
-        <ul>
-          <li><strong>Sunil</strong> — principal driver of the regeneration work</li>
-          <li><strong>Vinod</strong> — leads most plantation work</li>
-        </ul>
-      </div>
-      <div class="scope-card">
-        <h3>School programme</h3>
-        <ul>
-          <li>30 current Dhon School students as minimum participants</li>
-          <li>Village kids from makerspace included</li>
-          <li>Extended Dhon and surrounding village communities invited for moral and societal support from elders</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PILLARS ============ -->
-  <section id="pillars" class="view">
-    <div class="view-header">
-      <h1>Three Pillars of the Engagement</h1>
-      <p class="view-lead">Variables must be controlled; unclear stakeholder asks cause cascading dependency failures. Dhon is funding and driving this as its own project — community members engaged on a need basis, for advice only.</p>
-    </div>
-    <div class="pillar-section">
-      <div class="pillar-card p1">
-        <span class="pillar-num">1</span>
-        <h2>Scientific documentation</h2>
-        <ul>
-          <li>Document the specific methodology and results to produce a publishable white paper (target: Cambridge or equivalent).</li>
-          <li>Baseline was not captured rigorously at Dhon originally; this new site is the opportunity to do it right.</li>
-          <li>Parameters to measure: soil moisture, water retention curves, well levels, and others to be defined.</li>
-          <li>Missed carbon credit enrolment at Dhon due to lack of baseline data — must not repeat this.</li>
-        </ul>
-      </div>
-      <div class="pillar-card p2">
-        <span class="pillar-num">2</span>
-        <h2>Traditional knowledge + technology synthesis</h2>
-        <ul>
-          <li>Research advances in regenerative land practices globally and synthesize with Dhon's existing knowledge.</li>
-          <li>Goal: increase efficiency, reduce cost, or enhance productivity.</li>
-          <li>Example: soil moisture sensors to calibrate species-specific water needs, avoid over/underwatering.</li>
-          <li>Digital twin of the land bank as a planning and simulation tool.</li>
-        </ul>
-      </div>
-      <div class="pillar-card p3">
-        <span class="pillar-num">3</span>
-        <h2>Regenerative agriculture economic models</h2>
-        <ul>
-          <li>Create demonstration projects on the restored land showing viable unit economics for nearby farmers.</li>
-          <li>Supply chain assurance: produce consumed within Dhon's hotels or partner hotels (100% offtake).</li>
-          <li>Potential to fund farmers directly to establish units in exchange for supply chain surety.</li>
-          <li>Pilots to explore: aquaculture/fishery, high-salinity crops, spirulina/algae, indigenous spinach varieties.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ DMRV ============ -->
-  <section id="dmrv" class="view">
-    <div class="view-header">
-      <h1>DMRV Framework</h1>
-      <p class="view-lead">Measurement, Reporting, and Verification — mapping the three pillars to a defensible evidence system.</p>
-    </div>
-    <div class="dmrv-grid">
-      <div class="dmrv-card">
-        <h3>Measure — what is changing</h3>
-        <p>Soil, water, biodiversity. Georeferenced baseline captured before earthworks. Chain of custody, lab certificates, sampling depth, observer, instrument calibration, coordinates, photos and uncertainty accompany every record.</p>
-      </div>
-      <div class="dmrv-card">
-        <h3>Report — accessible formats</h3>
-        <p>Operational maps and farmer-friendly summaries, plus scientific datasets, protocols, comparative analyses and uncertainty. Reporting in dhun.life or an approved linked private workspace.</p>
-      </div>
-      <div class="dmrv-card">
-        <h3>Verify — replicability</h3>
-        <p>Independent scrutiny of records and what can reasonably be replicated. Ecological Restoration Alliance (ERA, US-based) already engaged; running DMRV across Panama Canal, Uganda, and other landscapes; interested in independently verifying Dhon's work.</p>
-      </div>
-    </div>
-    <div class="dmrv-note">
-      <strong>Exploration:</strong> ERA is exploring bioaerosol measurement for microcooling effects from transpiration — relevant to climate finance. Bioaerosols are a literature review and feasibility question only in this programme; no sampling or campaign is included in core work.<br>
-      <strong>Sequence:</strong> Develop water body first; use excavated mud to level and landscape the site into a 50–60 acre micro-settlement.
-    </div>
-  </section>
-
-  <!-- ============ NEXT STEPS ============ -->
-  <section id="next" class="view">
-    <div class="view-header">
-      <h1>Next Steps</h1>
-      <p class="view-lead">Immediate actions to move the pilot from plan to ground.</p>
-    </div>
-    <div class="next-steps">
-      <div class="step-card">
-        <span class="step-num">1</span>
-        <h3>Send written proposal to Dhon</h3>
-        <p>Covering vision, scope, and approximate time and costs. Owner: Abhinav. Dhon has no ballpark — scope and deliverables should be precisely defined to avoid ambiguity from the start.</p>
-      </div>
-      <div class="step-card">
-        <span class="step-num">2</span>
-        <h3>Confirm in-person workshop at Dhin</h3>
-        <p>Proposed date: <strong>29th December</strong>. Key stakeholders will walk the 50-acre site, define success parameters, and align on financials.</p>
-        <p class="fallback">Fallback dates: 30th December or 2nd January; then 8th or 9th January after travel.</p>
-      </div>
-      <div class="step-card">
-        <span class="step-num">3</span>
-        <h3>Confirm boundary &amp; baseline hold</h3>
-        <p>Confirm the 50-acre boundary, its relationship to the wider campus, site access, land rights, and approve the pre-excavation baseline hold before any disturbance.</p>
-      </div>
-    </div>
+    <p class="caption">Frameworks in use (none confers certification/credits): Regenesis (place) · Smithwick et al. 2023 RLD (spatial co-design) · Sayer 2013 landscape approach (governance) · FAO 10 Elements (agroecology) · SER Standards 3rd ed. 2026 (restoration quality/reference) · UNCCD LDN (avoid→reduce→reverse; land cover/productivity/SOC, within comparable land types) · CBA principles (whole-landscape test) · Regen10 (outcome taxonomy only) · WDC-PMKSY 2.0 (Indian watershed reference). Team &amp; first moves: Sunil drives regeneration, Vinod leads plantation; school programme ≥30 Dhon School students + makerspace village kids + elders. <b>Next:</b> Abhinav to send written proposal (vision/scope/time/cost); workshop at Dhun proposed 29 Dec (fallbacks 30 Dec / 2 Jan, then 8–9 Jan) to walk the site, confirm boundary, access, rights, water-body footprint — and release the baseline hold.</p>
   </section>
 </main>
 
-<!-- ============ FOOTER ============ -->
-<footer class="site-footer">
-  <div class="container">
-    <p>Prepared by Abhinav Dey | FreeDesign · Offline prototype · Illustrative scope and fees, not a quotation · Nothing is sent or published.</p>
+<footer>
+  <div class="wrap">
+    <p><b>Sources &amp; honesty notes.</b> Dhun location claim: Google Places geo for Dhun, Chak Gulabpura (26.711302, 75.590133). Existing-campus figures &amp; before/after photos: dhun.life/ecology. Satellite basemap: Esri World Imagery. Test photographs are real published method photos, credited per figure and in assets/tests/*.txt (IITA, CIMMYT, CSIRO, NPS, PWRDF, Wikimedia). The app-generated images requested for this rebuild failed (invalid credential) and were <b>not</b> used. Method photos from other sites illustrate technique only — verification requires GPS-tagged Dhun photos of the actual tests. All “prototype” charts use invented example data. Dashed pilot boundary is indicative and unverified pending Dhun’s surveyed KML/SHP/GeoJSON.</p>
+    <p>Prepared by Abhinav Dey | FreeDesign · Offline-prototype logic, published for review · Illustrative scope and fees, not a quotation · No credits, buyer contract, formal verification or publication guaranteed.</p>
   </div>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

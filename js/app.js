@@ -1,356 +1,152 @@
-/* ============ Dhun × FreeDesign — Regenerative Landscape GIS & Sampling Dashboard ============ */
+/* Dhun v2 — satellite GIS + research questions + PLFA calculator + test gallery */
+const fmt=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
-// ----------------------------- State -----------------------------
-const STATE = {
-  view: 'dashboard',
-  testLayer: 'all',
-  plfa: {
-    assays: 16,
-    pricePerAssay: 18940,
-    handling: 100000,
-    gst: 18
+/* ---------- tabs ---------- */
+$$('.tab').forEach(t=>t.addEventListener('click',()=>{
+  $$('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
+  document.getElementById(t.dataset.go)?.scrollIntoView({behavior:'smooth'});
+  if(t.dataset.go==='satellite') setTimeout(()=>map.invalidateSize(),350);
+}));
+
+/* ---------- before/after ---------- */
+const baRange=$('#baRange'), baClip=$('#baClip'), baHandle=$('#baHandle');
+function ba(){const v=baRange.value; baClip.style.clipPath=`inset(0 ${100-v}% 0 0)`; baHandle.style.left=v+'%';}
+baRange.addEventListener('input',ba); ba();
+
+/* ---------- Q5 scenario ---------- */
+function scen(){
+  const s=+$('#scStorage').value||0, p=+$('#scPlant').value||0, a=+$('#scAqua').value||0;
+  const okP=p<=s*.8, okA=a<=s*.8, both=(p+a)<=s*.8;
+  $('#scOut').innerHTML=
+   `<b>Scenario A — native planting:</b> ${p} ML vs 80% usable (${(s*.8).toFixed(1)} ML) → <b>${okP?'SUPPORTED':'OVER BUDGET'}</b><br>`+
+   `<b>Scenario B — aquaculture expansion:</b> ${a} ML → <b>${okA?'SUPPORTED':'OVER BUDGET'}</b><br>`+
+   `<b>Both together:</b> ${p+a} ML → <b>${both?'SUPPORTED':'NOT SUPPORTED'}</b> · `+
+   (both?'Water budget allows the combined plan on these assumptions — still needs measured stage/pumping data before capital.':'Choose one, phase the other, or increase verified storage. An unsupported scenario must be rejected before spending.');
+}
+['scStorage','scPlant','scAqua'].forEach(id=>$('#'+id)?.addEventListener('input',scen)); scen();
+
+/* ---------- PLFA calc ---------- */
+function plfa(){
+  let a=Math.max(4,Math.round(+$('#plAssays').value||4)); if(a%2)a++;
+  $('#plAssays').value=a;
+  const price=+$('#plPrice').value||0, h=+$('#plHandling').value||0, g=+$('#plGst').value||0;
+  const ac=a*price, before=ac+h, gst=before*g/100;
+  $('#rAssay').textContent=fmt(ac); $('#rHandling').textContent=fmt(h);
+  $('#rBefore').textContent=fmt(before); $('#rGst').textContent=fmt(gst); $('#rTotal').textContent=fmt(before+gst);
+}
+['plAssays','plPrice','plHandling','plGst'].forEach(id=>$('#'+id)?.addEventListener('input',plfa)); plfa();
+
+/* ---------- seeded points inside indicative polygon ---------- */
+const DHUN=[26.711302,75.590133];
+const C=[26.71490,75.59440];               // indicative centre, NE of Dhun pin
+const HLAT=0.00203, HLON=0.00227;          // ~225 m half-sides ≈ 50 acres
+function rng(seed){let s=seed;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}}
+const STRATA=[
+ {id:'pond',name:'Pond / Earthworks',color:'#2f7fc4',quad:[-1,-1]},
+ {id:'grading',name:'Proposed Grading',color:'#e79a1e',quad:[-1,1]},
+ {id:'productive',name:'Productive / Planting',color:'#5da832',quad:[1,-1]},
+ {id:'reference',name:'Undisturbed Reference',color:'#0fa3a3',quad:[1,1]}];
+const soilPts=[];
+STRATA.forEach((st,si)=>{
+  const r=rng(997+si*131);
+  for(let i=0;i<6;i++){
+    const lat=C[0]+st.quad[0]*(0.15+r()*0.78)*HLAT;
+    const lng=C[1]+st.quad[1]*(0.15+r()*0.78)*HLON;
+    soilPts.push({lat,lng,stratum:st,id:`S${si+1}-${i+1}`});
   }
-};
-
-// ----------------------------- Helpers -----------------------------
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-
-function roundToEven(n) {
-  n = Math.max(4, Math.round(n));
-  return n % 2 === 0 ? n : n + 1;
-}
-
-function formatINR(n) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
-}
-
-// ----------------------------- Navigation -----------------------------
-function initNav() {
-  $$('.nav-link').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const view = link.dataset.view;
-      STATE.view = view;
-      $$('.nav-link').forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
-      $$('.view').forEach(v => v.classList.remove('active'));
-      $(`#${view}`).classList.add('active');
-      if (view === 'gis') {
-        setTimeout(() => drawMap(), 50);
-      }
-    });
-  });
-}
-
-// ----------------------------- PLFA Calculator -----------------------------
-function updatePLFA() {
-  const assays = roundToEven(Number($('#plfaAssays').value) || 4);
-  const price = Number($('#plfaPrice').value) || 0;
-  const handling = Number($('#plfaHandling').value) || 0;
-  const gst = Number($('#plfaGst').value) || 0;
-
-  STATE.plfa.assays = assays;
-  STATE.plfa.pricePerAssay = price;
-  STATE.plfa.handling = handling;
-  STATE.plfa.gst = gst;
-
-  const assayCost = assays * price;
-  const beforeTax = assayCost + handling;
-  const gstAmt = beforeTax * (gst / 100);
-  const grandTotal = beforeTax + gstAmt;
-
-  $('#plfaAssays').value = assays;
-
-  $('#resAssayCost').textContent = formatINR(assayCost);
-  $('#resHandling').textContent = formatINR(handling);
-  $('#resPlfaTotal').textContent = formatINR(beforeTax);
-  $('#resGst').textContent = formatINR(gstAmt);
-  $('#resGrandTotal').textContent = formatINR(grandTotal);
-}
-
-function initPLFA() {
-  $$('#plfaAssays, #plfaPrice, #plfaHandling, #plfaGst').forEach(input => {
-    input.addEventListener('input', updatePLFA);
-  });
-  updatePLFA();
-}
-
-// ----------------------------- GIS Canvas -----------------------------
-const canvas = $('#gisMap');
-const ctx = canvas.getContext('2d');
-
-const W = canvas.width;
-const H = canvas.height;
-
-// Plot margins
-const PX = 40, PY = 50;
-const PW = W - PX * 2;
-const PH = H - PY - 90; // leave room for bottom labels
-
-// 4 strata zones approximating the proposal:
-// 1 Pond / Earthworks (top-left), 2 Proposed Grading (top-right),
-// 3 Productive / Planting (bottom-left), 4 Undisturbed Reference (bottom-right)
-const STRATA = [
-  { id: 'pond', name: 'Pond / Earthworks', color: '#4a90d9', pts: 6 },
-  { id: 'grading', name: 'Proposed Grading', color: '#f5a623', pts: 6 },
-  { id: 'productive', name: 'Productive / Planting', color: '#7ed321', pts: 6 },
-  { id: 'reference', name: 'Undisturbed Reference', color: '#50e3c2', pts: 6 }
-];
-
-// Generate deterministic pseudo-random points inside each stratum quadrant
-function seededRandom(stratum, index) {
-  // simple deterministic seed
-  let s = (stratum.charCodeAt(0) * 31 + index * 17 + 997) | 0;
-  return () => {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
-    return s / 0x7fffffff;
-  };
-}
-
-function generatePoints() {
-  const points = [];
-  const cx = PX + PW / 2;
-  const cy = PY + PH / 2;
-  const hw = PW / 2;
-  const hh = PH / 2;
-
-  STRATA.forEach((s, si) => {
-    const rnd = seededRandom(s.id, si);
-    // quadrant bounds
-    const x0 = si % 2 === 0 ? PX : cx;
-    const x1 = si % 2 === 0 ? cx : PX + PW;
-    const y0 = si < 2 ? PY : cy;
-    const y1 = si < 2 ? cy : PY + PH;
-
-    for (let i = 0; i < s.pts; i++) {
-      const x = x0 + rnd() * (x1 - x0 - 24) + 12;
-      const y = y0 + rnd() * (y1 - y0 - 24) + 12;
-      points.push({
-        id: `${s.id}-${i + 1}`,
-        stratum: s.id,
-        x, y,
-        label: `${s.name.charAt(0)}${si + 1}-${i + 1}`
-      });
-    }
-  });
-  return points;
-}
-
-const POINTS = generatePoints();
-
-// Test layer -> which point ids to highlight + what to draw
-const LAYER_DEFS = {
-  all: { label: 'All sampling points', color: '#1f2a33' },
-  plfa: { label: 'PLFA microbial profiling — 8 paired locations (baseline + repeat)', color: '#7c3aed' },
-  soil: { label: 'Soil carbon & land condition — 24 sites × 2 depths', color: '#b45309' },
-  bulk: { label: 'Bulk-density cores — 48 cores', color: '#0f766e' },
-  retention: { label: 'Retention curves — 8 base + 6 repeat intact cores', color: '#be185d' },
-  infiltration: { label: 'Infiltration tests — 8 plots + 2 reference', color: '#0284c7' },
-  moisture: { label: 'Moisture probes — 6 logged + 12 handheld plots', color: '#15803d' },
-  vegetation: { label: 'Vegetation transects — 4 × 50 m', color: '#166534' },
-  birds: { label: 'Bird-count points — 4 fixed points', color: '#4338ca' },
-  photo: { label: 'Photo points — 8 fixed points', color: '#6b7280' },
-  climate: { label: 'Climate loggers — 4 pairs + weather station', color: '#dc2626' },
-  wells: { label: 'Wells — up to 3 existing', color: '#ca8a04' }
-};
-
-// Select which points belong to each test layer
-function pointsForLayer(layer) {
-  if (layer === 'all') return POINTS;
-  // Deterministically assign points to test layers
-  return POINTS.filter(p => {
-    const idx = POINTS.indexOf(p);
-    switch (layer) {
-      case 'plfa': return idx < 16; // 8 pairs baseline+repeat
-      case 'soil': return idx < 24;
-      case 'bulk': return idx < 48; // all soil points get bulk density
-      case 'retention': return idx < 14;
-      case 'infiltration': return idx < 10;
-      case 'moisture': return idx < 18;
-      case 'vegetation': return idx < 16;
-      case 'birds': return idx < 8;
-      case 'photo': return idx < 16;
-      case 'climate': return idx < 8;
-      case 'wells': return idx < 6;
-      default: return true;
-    }
-  });
-}
-
-// Draw strata zones
-function drawStrata() {
-  const cx = PX + PW / 2;
-  const cy = PY + PH / 2;
-  const hw = PW / 2;
-  const hh = PH / 2;
-
-  const zones = [
-    { x: PX, y: PY, w: hw, h: hh, s: STRATA[0] }, // top-left pond
-    { x: cx, y: PY, w: hw, h: hh, s: STRATA[1] }, // top-right grading
-    { x: PX, y: cy, w: hw, h: hh, s: STRATA[2] }, // bottom-left productive
-    { x: cx, y: cy, w: hw, h: hh, s: STRATA[3] }  // bottom-right reference
-  ];
-
-  zones.forEach(z => {
-    ctx.fillStyle = z.s.color + '1a'; // alpha
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-    ctx.strokeStyle = z.s.color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(z.x, z.y, z.w, z.h);
-
-    // label
-    ctx.fillStyle = z.s.color;
-    ctx.font = 'bold 12px ' + varFontSans();
-    ctx.fillText(z.s.name, z.x + 10, z.y + 20);
-    ctx.fillStyle = '#6b7280';
-    ctx.font = '11px ' + varFontSans();
-    ctx.fillText(`${z.s.pts} sample points`, z.x + 10, z.y + 36);
-  });
-
-  // outer boundary
-  ctx.strokeStyle = '#1f2a33';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(PX, PY, PW, PH);
-  ctx.fillStyle = '#1f2a33';
-  ctx.font = 'bold 13px ' + varFontSans();
-  ctx.fillText('50-acre pilot plot — <500 m from Dhon', PX + 10, PY - 14);
-}
-
-function varFontSans() { return getComputedStyle(document.documentElement).fontFamily || 'Inter, sans-serif'; }
-
-// Draw points
-function drawPoints(activePoints, highlightLayer) {
-  activePoints.forEach(p => {
-    const def = LAYER_DEFS[highlightLayer] || LAYER_DEFS.all;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = def.color;
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // label
-    ctx.fillStyle = '#374151';
-    ctx.font = '10px ' + varFontSans();
-    ctx.textAlign = 'center';
-    ctx.fillText(p.label, p.x, p.y - 8);
-  });
-  ctx.textAlign = 'start';
-}
-
-// Draw connectors for PLFA pairs (baseline -> repeat)
-function drawPLFALines(points) {
-  // pair first 8 with next 8
-  for (let i = 0; i < 8; i++) {
-    const a = points[i];
-    const b = points[i + 8];
-    if (!a || !b) continue;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = '#7c3aed44';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // mid label
-    ctx.fillStyle = '#7c3aed';
-    ctx.font = '10px ' + varFontSans();
-    ctx.textAlign = 'center';
-    ctx.fillText('pair', (a.x + b.x) / 2, (a.y + b.y) / 2 - 6);
-  }
-  ctx.textAlign = 'start';
-}
-
-// Draw transect lines for vegetation
-function drawTransects(points) {
-  // 4 transects, one per stratum area
-  const transects = [
-    [POINTS[0], POINTS[1]],
-    [POINTS[6], POINTS[7]],
-    [POINTS[12], POINTS[13]],
-    [POINTS[18], POINTS[19]]
-  ];
-  transects.forEach(([a, b]) => {
-    if (!a || !b) return;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = '#166534';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#166534';
-    ctx.font = '10px ' + varFontSans();
-    ctx.fillText('50 m transect', (a.x + b.x) / 2 + 8, (a.y + b.y) / 2);
-  });
-}
-
-function drawClimateStation() {
-  const cx = PX + PW * 0.5;
-  const cy = PY + PH * 0.5;
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#374151';
-  ctx.font = '10px ' + varFontSans();
-  ctx.fillText('Weather station', cx + 8, cy + 4);
-}
-
-function drawWells(points) {
-  const wells = points.filter(p => p.stratum === 'pond' || p.stratum === 'reference').slice(0, 3);
-  wells.forEach(p => {
-    ctx.fillStyle = '#ca8a04';
-    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#374151';
-    ctx.font = '10px ' + varFontSans();
-    ctx.fillText('well', p.x + 7, p.y + 3);
-  });
-}
-
-function drawMap() {
-  if (!canvas) return;
-  ctx.clearRect(0, 0, W, H);
-
-  drawStrata();
-
-  const active = pointsForLayer(STATE.testLayer);
-
-  // optional overlays
-  if (STATE.testLayer === 'plfa') drawPLFALines(POINTS);
-  if (STATE.testLayer === 'vegetation') drawTransects(POINTS);
-  if (STATE.testLayer === 'climate') drawClimateStation();
-  if (STATE.testLayer === 'wells') drawWells(POINTS);
-
-  drawPoints(active, STATE.testLayer);
-
-  // update legend
-  const def = LAYER_DEFS[STATE.testLayer] || LAYER_DEFS.all;
-  const legend = $('#mapLegend');
-  legend.innerHTML = `
-    <div class="legend-item"><div class="legend-dot" style="background:${def.color}"></div><strong>${def.label}</strong></div>
-    <div class="legend-item"><div class="legend-dot" style="background:#1f2a33"></div>Boundary &amp; strata</div>
-  `;
-}
-
-function initGIS() {
-  const select = $('#testLayer');
-  select.addEventListener('change', (e) => {
-    STATE.testLayer = e.target.value;
-    drawMap();
-  });
-  drawMap();
-}
-
-// ----------------------------- Dashboard quick stats (optional animation) -----------------------------
-function initDashboard() {
-  // nothing dynamic needed; static HTML is sufficient
-}
-
-// ----------------------------- Boot -----------------------------
-document.addEventListener('DOMContentLoaded', () => {
-  initNav();
-  initPLFA();
-  initGIS();
-  initDashboard();
 });
+const byStratum=id=>soilPts.filter(p=>p.stratum.id===id);
+
+/* ---------- Leaflet satellite map ---------- */
+const map=L.map('map').setView(C,15);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri World Imagery · Dhun pin: Google Places geo',maxZoom:19}).addTo(map);
+L.tileLayer('https://basemaps.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85}).addTo(map);
+// verified Dhun pin
+L.marker(DHUN).addTo(map).bindPopup('<b>Dhun (verified pin)</b><br>Chak Gulabpura, Jaipur<br>26.711302, 75.590133<br>500-acre existing bioreserve');
+// indicative boundary
+const poly=[[C[0]-HLAT,C[1]-HLON],[C[0]-HLAT,C[1]+HLON],[C[0]+HLAT,C[1]+HLON],[C[0]+HLAT,C[1]-HLON]];
+L.polygon(poly,{color:'#fff',weight:2.5,dashArray:'8 6',fillOpacity:.05}).addTo(map)
+ .bindPopup('<b>Indicative 50-acre pilot outline — UNVERIFIED</b><br>Offset from Dhun pin for this prototype. Replace with surveyed KML/SHP/GeoJSON before any earthworks. Points re-seat inside confirmed strata at M1.');
+STRATA.forEach(st=>{
+  L.rectangle([[C[0]-HLAT,C[1]-HLON],[C[0]+HLAT,C[1]+HLON]],{color:st.color,weight:1,fillOpacity:0}).addTo(map);
+  const clat=C[0]+st.quad[0]*HLAT*.78, clng=C[1]+st.quad[1]*HLON*.78;
+  L.marker([clat,clng],{icon:L.divIcon({className:'',html:`<span style="background:${st.color};color:#fff;padding:3px 8px;border-radius:999px;font:700 11px Inter,sans-serif;white-space:nowrap">${st.name}</span>`})}).addTo(map).setZIndexOffset(-100);
+});
+let layerGroup=L.layerGroup().addTo(map);
+const pop=(t,b)=>`<b>${t}</b><br>${b}`;
+function circ(p,color,r,html,title){return L.circleMarker([p.lat,p.lng],{radius:r,color:'#fff',weight:1.5,fillColor:color,fillOpacity:.95}).bindPopup(pop(p.id||title,html));}
+
+const LAYERS={
+ all(){soilPts.forEach(p=>circ(p,'#20302a',6,`Stratum: <b>${p.stratum.name}</b><br>Soil sites ×2 depths (0–15, 15–30 cm) + bulk density.<br>C6 baseline before earthworks.`).addTo(layerGroup)); return 24;},
+ soil(){LAYERS.all(); return 24;},
+ plfa(){
+   const pts=[...soilPts.slice(0,8),...soilPts.slice(12,20)]; // 8 pairs: baseline + repeat positions shown distinct
+   pts.slice(0,8).forEach((p,i)=>{circ(p,'#7c3aed',7,`PLFA <b>baseline</b> (M1, frozen custody). Pair ${i+1} of 8.`,'PLFA').addTo(layerGroup);
+     const q=pts[i+8]; L.polyline([[p.lat,p.lng],[q.lat,q.lng]],{color:'#7c3aed',dashArray:'5 5',weight:2}).addTo(layerGroup);});
+   pts.slice(8).forEach((p,i)=>circ(p,'#7c3aed',7,`PLFA <b>matched repeat</b>. Pair ${i+1} of 8 — same location protocol, frozen dispatch.`,'PLFA').addTo(layerGroup));
+   return 16;},
+ retention(){
+   soilPts.filter((_,i)=>i<8||(i>=12&&i<18)).forEach((p,i)=>circ(p,'#be185d',7,`Intact core ${i<8?'baseline':'repeat (~M10–11)'} — retention curve θ vs kPa incl. FC & −1,500 kPa.`).addTo(layerGroup)); return 14;},
+ infiltration(){
+   [...byStratum('productive').slice(0,6),...byStratum('reference').slice(0,2)].forEach(p=>circ(p,'#0284c7',7,`Single-ring infiltration (mm/hr) + antecedent moisture. Before treatment & ~M10.`).addTo(layerGroup)); return 8;},
+ moisture(){
+   byStratum('productive').slice(0,6).forEach(p=>circ(p,'#15803d',8,`Logged probe @ ~15 cm, 15–60 min. Sentinel pair member (Q1/Q4).`).addTo(layerGroup));
+   soilPts.filter(p=>p.stratum.id==='productive').forEach(p=>circ(p,'#86c98a',5,`Handheld check @ 0–15 & 15–30 cm — all 12 trial plots, fortnightly + post-rain.`).addTo(layerGroup));
+   return 18;},
+ vegetation(){
+   STRATA.forEach((st,i)=>{const a=byStratum(st.id)[0],b=byStratum(st.id)[1];
+     L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#166534',weight:3}).addTo(layerGroup)
+      .bindPopup(pop(`Transect ${i+1} · 50 m`,`${st.name} stratum. Fixed quadrats inside; cover % + species/morphospecies (C7).`));
+     circ(a,'#166534',5,'Transect start.').addTo(layerGroup); circ(b,'#166534',5,'Transect end.').addTo(layerGroup);});
+   return 4;},
+ birds(){[0,1,2,3].forEach(i=>{const p=soilPts[i*6]; circ(p,'#4338ca',7,`Bird-count point ${i+1} — fixed point, fixed effort/time (C7). Occurrence ≠ abundance trend.`).addTo(layerGroup)}); return 4;},
+ photo(){soilPts.filter((_,i)=>i%3===0).forEach(p=>circ(p,'#555',6,`Fixed photo point — same point/season/framing each visit (C7).`).addTo(layerGroup)); return 8;},
+ climate(){
+   [...byStratum('productive').slice(0,2),...byStratum('reference').slice(0,2)].forEach((p,i)=>circ(p,'#dc2626',7,`Shielded T/RH logger @ ~1.5 m, 15-min (${i<2?'project':'reference'} pair). Co-located 24–48 h pre/post.`).addTo(layerGroup));
+   L.marker(C).addTo(layerGroup).bindPopup(pop('Weather station','Rain (mm) + wind (m/s, direction) — shared station for C2/C5.')); return 5;},
+ wells(){
+   const w=[[C[0]-HLAT*.55,C[1]-HLON*.55,'Well 1 — near pond (project)'],[DHUN[0]+.001,DHUN[1]+.001,'Well 2 — Dhun campus (existing)'],[C[0]+HLAT*.7,C[1]+HLON*.7,'Well 3 — reference comparator']];
+   w.forEach(x=>L.circleMarker([x[0],x[1]],{radius:8,color:'#fff',weight:1.5,fillColor:'#ca8a04',fillOpacity:.95}).addTo(layerGroup).bindPopup(pop(x[2],'Monthly depth-to-water from fixed datum + pumping log (C3). <b>Indicative location</b> — confirm real wells & access at M1.')));
+   return 3;},
+ pilots(){
+   const defs=[
+     [byStratum('pond')[2],'#0284c7','Aquaculture (screened)','L1 welfare gates stocking. DO/temp/feed regime set by specialist.'],
+     [byStratum('productive')[3],'#b45309','Salinity-tolerant crops (screened)','EC-fit species; C8/C9 records.'],
+     [byStratum('productive')[4],'#2e7d5b','Algae / spirulina (screened)','Food-safety review (FAO) before any production.'],
+     [byStratum('productive')[5],'#7a5c2e','Indigenous spinach (screened)','Local varieties; harvested kg, water/kg, labour.']];
+   defs.forEach(d=>circ(d[0],d[1],9,d[3],d[2]).addTo(layerGroup)); return 4;}
+};
+function setLayer(name){
+  layerGroup.clearLayers();
+  const n=LAYERS[name]?LAYERS[name]():0;
+  const lbl={all:'All soil points',soil:'Soil C6',plfa:'PLFA pairs',retention:'Retention cores',infiltration:'Infiltration C1',moisture:'Moisture C2',vegetation:'Vegetation transects C7',birds:'Bird points',photo:'Photo points',climate:'Climate C5 + station',wells:'Wells C3',pilots:'Production pilots Q6'}[name]||name;
+  $('#mapcount').textContent=`Showing: ${lbl} · ${n} features`;
+  $$('.chip').forEach(c=>c.classList.toggle('active',c.dataset.layer===name));
+}
+$$('.chip').forEach(c=>c.addEventListener('click',()=>setLayer(c.dataset.layer)));
+setLayer('all');
+setTimeout(()=>map.invalidateSize(),400);
+
+/* ---------- test gallery C1-L1 ---------- */
+const TESTS=[
+ ['C1','Infiltration & erosion proxy','CORE','assets/tests/infiltration.jpg','Single-ring mm/hr + bare-ground % (fixed quads/photos); antecedent moisture, residue.','6 sentinel + 2 reference, pre & M10.','SL/ST/SS · IR audits','Ring geometry, volumes, timing sheets, photos. Cover ≠ tonnes eroded.'],
+ ['C2','Soil moisture & plant-available water','CORE','assets/tests/moisture.jpg','6 logged probes + 12-plot handheld (2 depths) + retention curves → capacity mm.','Baseline pre-treatment; logger 15–60m, manual fortnightly + events; retention base + M10–11.','SL/ST + lab · PL · IR','Raw series, gravimetric calibration, EC, custody, lab curves, missing-data log.'],
+ ['C3','Groundwater','CORE','assets/tests/well.jpg','Depth-to-water (m, fixed datum, dip meter) + EC/pH; pumping log.','≤3 wells monthly; quality pre/post-monsoon.','ST/hydrologist · SS · IR','Datum survey, dated sheets, pumping records, lab certs. No inferred recharge.'],
+ ['C4','Water storage, use & quality','CORE','assets/tests/staffgauge.jpg','Staff-gauge stage, stage–volume (m³), withdrawals (L), EC/pH (+ funded extras).','Pre-work survey; gauge weekly→monthly; lab pre/post-monsoon.','ST/SS · hydrologist · IR','Survey + stage table, gauge photos, meter logs. Unknown seepage = residual.'],
+ ['C5','Air temperature & humidity','CORE','assets/tests/climate.jpg','4 shielded loggers ~1.5 m: °C, RH% + rain/wind at station.','2 pairs, 12 mo, 15-min; co-location checks.','SL/ST · SS · IR','Raw files, calibration/co-location, siting/shade, weather, missing periods.'],
+ ['C6','Soil carbon, salinity & land condition','CORE','assets/tests/soilcore.jpg','SOC g/kg + stock t/ha (BD, depth, coarse frag.), BD, EC, pH, texture, cover %.','24 sites×2 depths pre-earthworks; 16 repeats @8 sites ~M11.','SL/ST + lab · IR','Plan, cores, custody, certs, stock formula. Yr-1 SOC change may be undetectable.'],
+ ['C7','Biodiversity & habitat','CORE','assets/tests/vegetation.jpg','Plant cover % + species/quads; birds per fixed effort; repeat photos.','4 transects, 4 bird pts, 8 photos pre + wet/dry.','BS + SS · IR','Effort/time/weather sheets, ID photos, coords (sensitive restricted).'],
+ ['C8','Crop survival, yield & loss','CONDITIONAL','assets/dhun/soil.jpg','Survival %, saleable kg, rejected %, L/kg; counts/scales/meters.','Pre-plant baseline; matched plots; harvest cycles.','PL/farmer · SS · IR','Areas, scales, dated harvest & rejection records.'],
+ ['C9','Agricultural inputs & risk','CONDITIONAL','assets/tests/spirulina.jpg','Seed/stock, materials kg/L, water, energy, cost ₹, safety measures — per plot/cycle.','Inventory pre-pilot; log each purchase/application.','PL/SS · SL safety · IR','Receipts, labels, application + safety records. Quantity ≠ toxicity proof.'],
+ ['C10','Economics, finance & offtake','CONDITIONAL','assets/tests/aquaculture.jpg','Revenue/costs ₹, family labour hrs/₹, kg, margin, break-even ₹/kg, contracted kg.','Budget/demand pre-launch; per-cycle actuals + downside.','FL + PL · buyer · IR','Invoices, wage assumptions, signed terms, delivery/payment records.'],
+ ['C11','Farmers, workers & skills','CORE','assets/tests/spirulina.jpg','Participants, training hrs, agreed pay ₹/day, payment timeliness, safety checklist.','Consented review at mobilisation + quarterly.','SG + SS · IR (anonymised)','Consent, timesheets/receipts, training + follow-up records.'],
+ ['C12','Community & knowledge','CORE','assets/dhun/restoring.jpg','Consenting interviews/walks, participation, stated benefits/concerns/actions.','≤6 interviews + 2 walks; expectations start→final.','SG · holders control attribution · IR','Consent, guides, anonymised notes, action register. Counts ≠ trust.'],
+ ['C13','Governance, rights & participation','CORE','assets/dhun/dhun-and-jaipur.jpg','Access/consent status, decisions, grievances, roles, resolution.','Record rights at mobilisation; quarterly review.','Dhon lead + SG · IR/legal','Signed access/consent, minutes, grievance trail. Not a title opinion.'],
+ ['C14','Infrastructure & access','CORE','assets/tests/climate.jpg','Inventory/condition of gauges, irrigation, paths; inspected/due; safety fixes.','Pre-work inventory, monthly checks.','SS + engineer · DL · IR','Inspection/maintenance sheets, permissions, photos.'],
+ ['L1','Fish welfare','CONDITIONAL','assets/tests/aquaculture.jpg','Daily mortalities %, water temp °C, DO mg/L, pH, feed kg (specialist thresholds).','Pre-stocking water/stock baseline; daily checks.','Aquaculture specialist + PL · IR','Stocking source, welfare/water logs, calibration, approvals. No stock until gates pass.']];
+$('#testgrid').innerHTML=TESTS.map(t=>`
+ <article class="testcard"><img src="${t[3]}" alt="${t[1]}" loading="lazy">
+  <div class="tb"><h4><span>${t[0]}</span> ${t[1]}<em class="pill ${t[2]==='CONDITIONAL'?'cond':''}">${t[2]}</em></h4>
+  <dl><div><dt>Measure:</dt> ${t[4]}</div><div><dt>When:</dt> ${t[5]}</div>
+  <div><dt>Who:</dt> ${t[6]}</div><div><dt>Verifies with:</dt> ${t[7]}</div></dl></div></article>`).join('');

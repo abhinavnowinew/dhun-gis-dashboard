@@ -1,66 +1,16 @@
-# Dhun × FreeDesign — Regenerative Landscape GIS & Sampling Dashboard
+# Dhun × FreeDesign — Satellite GIS & Research Questions (v2)
 
-Offline planning tool for the **Dhun regenerative landscape pilot** (50-acre barren site <500 m from Dhon, earmarked for team accommodation and future institutions).
+Live: https://dhun-gis-site.vercel.app · Repo: https://github.com/abhinavnowinew/dhun-gis-dashboard
 
-This site combines a **GIS sampling calculator** (see exactly where PLFA, soil, water, infiltration, vegetation and climate samples sit on a 50-acre plot) with a **regeneration dashboard** covering pilot scope & intent, the three pillars of the engagement, the DMRV framework, and next steps.
+v2 rebuild (the canvas-schematic v1 was discarded):
 
-> Illustrative scope and fees, not a quotation. Nothing is sent or published — choices stay in this browser session.
+- **Satellite GIS** — Leaflet + Esri World Imagery centred on the verified Dhun pin (26.711302, 75.590133, Chak Gulabpura). Toggle layers: soil (24×2), PLFA 8 pairs, retention cores, infiltration, moisture, vegetation transects, bird/photo points, climate, wells, pilots. Dashed 50-acre outline is **indicative/unverified** pending Dhun's surveyed boundary.
+- **Real Dhun evidence** — dhun.life photography: 2013→2025 before/after slider, bioreserve, soil/water works, temperature map (8°C claim context).
+- **Q1–Q7 revisited** — each question rewritten as falsifiable claim → Measurement (test photo) → Reporting (labelled prototype chart) → Verification (exact evidence files) + confounders/null-result meaning.
+- **Test gallery C1–L1** — real published method photos (IITA, CIMMYT, CSIRO, NPS, PWRDF, Wikimedia CC; credits in `assets/tests/*.txt`) + Dhun photos. App-generated images failed (invalid credential) and are not used.
+- **PLFA calculator** — existing plot (snapshot only, no baseline) vs new plot (true M1 baseline); default 16×₹18,940+₹1,00,000 = ₹4,03,040 before tax.
+- **Programme** — core ₹41L M1–M12 + gated optional modules, milestones, timeline.
 
-## What it does
+Honesty rules: prototype charts use invented example data and say so; existing-campus Dhun results ≠ pilot results (pilot hasn't run); satellite ΔT (surface) ≠ logger air-T. Illustrative fees, not a quotation.
 
-| Section | Purpose |
-|---|---|
-| **Regeneration Dashboard** | 50-acre site stats, pilot scope, three pillars, DMRV at a glance |
-| **GIS Sampling Calculator** | Canvas-based GIS view showing where each sample is taken per test layer; PLFA cost calculator (assays round to even, min 4) |
-| **Pilot Scope & Intent** | Site, goal, approach, conditions, key people (Sunil, Vinod), school programme |
-| **Three Pillars** | Scientific documentation · Traditional knowledge + technology · Regenerative agriculture economics |
-| **DMRV Framework** | Measure · Report · Verify (ERA engagement noted) |
-| **Next Steps** | Written proposal to Dhon; workshop at Dhin on 29 Dec; boundary & baseline hold |
-
-## PLFA calculation (default)
-
-- 16 assays: 8 baseline + 8 matched repeats
-- 16 × ₹18,940 = ₹3,03,040
-- + ₹1,00,000 handling allowance
-- **= ₹4,03,040 before tax**
-- Assay count rounds to nearest even number (minimum 4)
-
-## Deploy to GitHub Pages
-
-1. Create a new repository on GitHub (e.g. `dhun-gis-dashboard`).
-2. In this folder:
-
-```bash
-git init
-git add .
-git commit -m "Initial: Dhun GIS sampling dashboard"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
-
-3. In the GitHub repo: **Settings → Pages → Build and deployment → Branch: main → Save**.
-4. The site will be live at `https://<your-username>.github.io/<repo-name>/`.
-
-## File structure
-
-```
-dhun-gis-dashboard/
-├── index.html
-├── README.md
-├── .gitignore
-├── css/
-│   └── style.css
-└── js/
-    └── app.js
-```
-
-## Notes
-
-- Pure HTML/CSS/JS — no build step, no backend, no data leaves the browser.
-- The GIS map is an illustrative schematic (not georeferenced). Replace the canvas with real KML/SHP/GeoJSON layers once Dhun's verified boundary is available.
-- Costs are illustrative planning allowances, not vendor quotations.
-
-## Attribution
-
-Prepared by Abhinav Dey | FreeDesign · Offline prototype · 26 December 2026.
+Static site, no build step: `index.html`, `css/`, `js/`, `assets/`.
