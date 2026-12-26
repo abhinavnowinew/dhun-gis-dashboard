@@ -150,3 +150,83 @@ $('#testgrid').innerHTML=TESTS.map(t=>`
   <div class="tb"><h4><span>${t[0]}</span> ${t[1]}<em class="pill ${t[2]==='CONDITIONAL'?'cond':''}">${t[2]}</em></h4>
   <dl><div><dt>Measure:</dt> ${t[4]}</div><div><dt>When:</dt> ${t[5]}</div>
   <div><dt>Who:</dt> ${t[6]}</div><div><dt>Verifies with:</dt> ${t[7]}</div></dl></div></article>`).join('');
+
+/* ---------- Lenses -> credits ledger (activity -> evidence -> claim -> shadow unit) ---------- */
+/* tier: A evidence unit · B verified outcome claim (shadow credit) · C standard credit (gated off Yr1) · E enabler (oracle fact, no unit) */
+const ACT=[
+ ['Baseline soil sampling — 24 sites × 2 depths','soil','A','Evidence-ready · M1 gate','GPS points, depth-labelled samples, chain of custody, lab certs','Custody-complete sample set archived (Tier-A). Change claims only via repeat C6.'],
+ ['Bulk-density intact cores (48)','soil','A','Evidence-ready · M1 gate','Core rings, volumes, coarse-fragment record','Enables SOC-stock & PAW calculations (Tier-A enabler for C6/C2 claims).'],
+ ['Continuous moisture probes ×6 @ ~15cm (Q1)','soil','B','Pending verifier','Raw logger files, gravimetric calibration, EC, missing-data log','Verified moisture-persistence Δ vs paired control (per ha-season).'],
+ ['Handheld moisture — 12 plots, 2 depths, fortnightly + post-rain','soil','B','Pending verifier','Dated handheld sheets tied to plot IDs & events','Supports C2 claim; alone = Tier-A series.'],
+ ['Infiltration tests — 6 trial + 2 reference (C1)','soil','B','Pending verifier','Ring geometry, volumes, timing, antecedent moisture, photos','Δ infiltration mm/hr vs paired control → ha-seasons shadow units.'],
+ ['Retention curves — 8 baseline + 6 repeat intact cores','soil','B','Pending lab quote','Lab θ-vs-kPa curves, suctions, custody','Δ plant-available water (mm/root depth) → storage-capacity units (m³/ha).'],
+ ['Rainfall + applied-water logging (equal-pair irrigation)','soil','E','Enabler — no unit','Rain gauge log, litres per pair/plant, event times','Oracle fact: without it, Q1/Q4 outcome claims FAIL.'],
+ ['Cover / mulch trial application (Q4 intervention)','soil','B','Gate: Q4 outcome','Randomisation, treatment dates, photos, plant inventory','Credit only if survival + water behaviour both pass (no credit for spreading mulch).'],
+ ['Pond excavation + mud reuse / land levelling','soil','A','Gate: engineering sign-off','Pre/post surveys, cut volumes, salinity/sodicity tests, approvals','Recorded earthworks (Tier-A). Excavation itself earns no outcome credit.'],
+ ['Staff gauge + stage–volume survey (C4)','soil','B','Evidence-ready','Survey, stage table, gauge photos, assumptions','ML storage RECORDED (fact). Attributed recharge: separate, stronger claim.'],
+ ['Well dipping — ≤3 wells monthly (C3)','soil','A','Evidence-ready','Datum survey, dip sheets, pumping logs, lab certs','Baseline-referenced level series (Tier-A/B context). No recharge volume claimed.'],
+ ['PLFA baseline + matched repeat (8 pairs, frozen)','carbon','B','M1-only · frozen','Frozen custody log, lab report (markers, not species/carbon proof)','Microbial-marker state/change records. Explicitly NOT stable-carbon proof.'],
+ ['SOC stock — baseline + M11 repeats (C6)','carbon','C','EXCLUDED Yr1','Intact cores, BD, formula, lab certs, reference plots','Indicative tCO₂e = ΔtC/ha×ha×3.667 — shown greyed, 0 issuable in Year 1.'],
+ ['Land-condition screening vs baseline (UNCCD logic)','carbon','B','Pending verifier','Land-cover maps, productivity proxy, strata-matched baselines','Verified land-condition state per stratum (avoid/reduce/reverse record).'],
+ ['Shielded T/RH loggers ×4, paired (C5)','climate','B','Pending verifier','Raw 15-min files, co-location, siting/shade photos, calibration','Paired Δair-T/ΔRH distributions by season — exploratory (2 pairs).'],
+ ['Weather station — rain + wind','climate','E','Enabler — no unit','Rain mm, wind m/s+direction, maintenance log','Oracle fact for C2/C5 claims.'],
+ ['Advanced cooling / bioaerosol study design (optional)','climate','A','Design only','Literature + feasibility design doc (no sampling)','Design deliverable only. Zero measurement credits.'],
+ ['Vegetation transects & quadrats — 4×50m (C7)','bio','B','Evidence-ready','Observer sheets (effort/weather), ID photos, coordinates','Verified cover % + species/morphospecies sets at fixed effort.'],
+ ['Bird point counts — 4 fixed points (C7)','bio','B','Evidence-ready','Checklists with effort/time/conditions, ID photos','Verified occurrence records. Single sightings ≠ trend credits.'],
+ ['Fixed photo points ×8','bio','A','Evidence-ready','Dated repeat photos, same point/season/framing','Evidence anchor for habitat/land claims across lenses.'],
+ ['Native planting — Miyawaki / food forest (Vinod)','bio','B','Pending census','Species list, planted count, survival census, photos','Verified surviving natives by species (planted × survival).'],
+ ['Habitat protection zoning — Stratum 4 reference','bio','A','Gate: agreement','Zone map, permitted/prohibited activities, steward record','Governance fact (Tier-A). Outcome credit only via C7 repeats.'],
+ ['Aquaculture pilot operations (L1)','live','B','Gate: welfare+permits','Daily mortality, DO/temp/pH/feed logs, stocking source','Verified compliant cycles + saleable kg (welfare pass required).'],
+ ['Salinity-tolerant crop pilot','live','B','Conditional activity','EC records, inputs, harvest/rejection sheets (C8/C9)','Verified saleable kg per L water, within welfare/safety gates.'],
+ ['Spirulina / algae pilot','live','B','Conditional · food-safety','Pond logs, harvest, quality/safety checks','Verified saleable kg + water-quality pass records.'],
+ ['Indigenous spinach pilot','live','B','Conditional activity','Varieties, harvest kg, labour hours, water L/kg','Verified kg + landrace varieties maintained (count).'],
+ ['Input purchase & application logging (C9)','live','E','Enabler — no unit','Receipts, labels, quantities, safety checklist','Oracle fact: margin & safety claims fail without it.'],
+ ['Harvest, grading & rejection recording (C8)','live','A','Evidence-ready','Scales, dated harvest/rejection sheets','Saleable-vs-rejected kg facts (Tier-A feeding C10 claims).'],
+ ['Hotel delivery, acceptance & payment (Q7/C10)','live','B','Gate: signed terms','PO/contract, delivery notes, rejection & payment records','Verified delivered kg under signed offtake — the finance trigger. Estimates earn 0.'],
+ ['Farmer unit-economics ledger (Q6)','live','B','Pending IR check','Receipts, timesheets, shadow-wage assumption, formulae','Auditable margin/break-even credential (finance-readiness, not saleable).'],
+ ['School programme sessions (≥30 students + makerspace)','know','B','Consent-gated','Attendance (consented), session plans, safeguarding record','Verified participant-sessions (learning credential). Names never published.'],
+ ['Knowledge interviews & field walks (C12)','know','A','Consent-gated','Consent forms, guides, anonymised notes, action register','Consented knowledge records with agreed attribution. No consent → no record.'],
+ ['Worker pay, safety & skills records (C11)','know','B','Restricted data','Timesheets/receipts, safety checklist, training logs','Aggregated compliance facts (pay timeliness %). Raw records restricted.'],
+ ['Governance decisions & grievances (C13)','know','A','Evidence-ready','Minutes, decision/grievance trail, rights register','Decision-trail facts — the authority record every other claim points to.'],
+ ['Infrastructure inspection & maintenance (C14)','know','A','Evidence-ready','Dated inspection sheets, photos, corrective actions','Asset-condition facts (Tier-A) for gauges/irrigation/paths.'],
+ ['GIS atlas layer updates + satellite checks','soil','A','Evidence-ready','Dated layers, source/resolution/accuracy metadata, versions','Digital-twin state (Tier-A anchor). Map change alone ≠ outcome credit.']];
+const LENSNAME={soil:'💧 Soil & Water',climate:'🌡️ Climate',bio:'🦚 Biodiversity',carbon:'🌍 Carbon & Land',live:'🌾 Livelihood',know:'📚 Knowledge & Gov.'};
+const TIERCLS={A:'lA',B:'lB',C:'lC',E:'lA'};
+const TIERLBL={A:'Tier A · evidence',B:'Tier B · shadow credit',C:'Tier C · gated OFF',E:'Enabler · no unit'};
+let lensFilter='all';
+function renderLedger(){
+  const q=($('#ledgerSearch').value||'').toLowerCase();
+  const rows=ACT.filter(a=>(lensFilter==='all'||a[1]===lensFilter)&&(!q||(a[0]+a[4]+a[5]).toLowerCase().includes(q)));
+  $('#ledgerBody').innerHTML=rows.map(a=>`<tr>
+    <td>${a[0]}</td>
+    <td>${LENSNAME[a[1]]}<br><span class="ltier ${TIERCLS[a[2]]}">${TIERLBL[a[2]]}</span></td>
+    <td>${a[4]}</td><td>${a[5]}</td>
+    <td><span class="lstat">${a[3]}</span></td></tr>`).join('')||'<tr><td colspan="5">No activities match — clear the search or pick another lens.</td></tr>';
+  $('#ledgerCount').textContent=`${rows.length} of ${ACT.length} farm activities · Tier B = proposed shadow units only (independent signature required) · Tier C = 0 issued in Year 1`;
+}
+$$('#lensfilter .chip').forEach(c=>c.addEventListener('click',()=>{
+  $$('#lensfilter .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active');
+  lensFilter=c.dataset.lens; renderLedger();
+}));
+$('#ledgerSearch').addEventListener('input',renderLedger);
+renderLedger();
+
+/* ---------- shadow-credit simulator (per-lens units, never summed) ---------- */
+function sim(){
+  const ha=+$('#simHa').value||0, inf=+$('#simInfil').value||0, paw=+$('#simPaw').value||0,
+        pond=+$('#simPond').value||0, tr=+$('#simTrees').value||0, sv=+$('#simSurv').value||0,
+        kg=+$('#simKg').value||0, soc=+$('#simSoc').value||0, socHa=+$('#simSocHa').value||0;
+  const capM3=ha*paw*10;
+  const alive=Math.round(tr*sv/100);
+  const tco2=soc*socHa*3.667;
+  $('#simOut').innerHTML=`
+   <div class="simrow">💧 <b>${ha.toFixed(1)} ha-seasons</b> with verified infiltration/moisture outcome<small>Lens 1 · Tier B shadow — only if Δ vs paired control is signed (${inf} mm/hr in this scenario; the Δ itself is the science claim, ha is the credit scale).</small></div>
+   <div class="simrow">💧 Capacity equivalent: <b>${capM3.toLocaleString('en-IN')} m³</b> of additional plant-available water storage<small>${ha} ha × ${paw} mm × 10 — a laboratory-capacity figure (retention curves), NOT water present today.</small></div>
+   <div class="simrow">💧 Pond storage recorded: <b>${pond.toFixed(1)} ML</b><small>Stage-derived fact with stage–area–volume assumptions printed. NOT "recharge caused".</small></div>
+   <div class="simrow">🦚 <b>${alive.toLocaleString('en-IN')}</b> verified surviving native plants<small>Lens 3 · Tier B — by species, from census (photo: ${tr.toLocaleString('en-IN')} planted × ${sv}%).</small></div>
+   <div class="simrow">🌾 <b>${kg.toLocaleString('en-IN')} kg</b> verified saleable output delivered<small>Lens 5 · Tier B — only kg delivered &amp; accepted under signed terms count; estimates/interest = 0.</small></div>
+   <div class="simrow excluded">🌍 ${tco2.toFixed(1)} tCO₂e indicative from ΔSOC — EXCLUDED from issuable total<small>Lens 4 · Tier C gated OFF Year 1: Δ may be undetectable in 12 months and no eligible methodology is confirmed. Shown only so finance sees what is NOT being claimed.</small></div>
+   <div class="simrow" style="border-left-color:var(--ink)"><b style="color:var(--ink)">Issuable standard credits in Year 1: 0</b><small>Tier-B shadow units above exist for alignment — science, regeneration and finance discussions — until an independent verifier signs and a Tier-C standard (if any) accepts the methodology. No composite "regeneration score" is summed.</small></div>`;
+}
+['simHa','simInfil','simPaw','simPond','simTrees','simSurv','simKg','simSoc','simSocHa'].forEach(id=>$('#'+id)?.addEventListener('input',sim));
+sim();

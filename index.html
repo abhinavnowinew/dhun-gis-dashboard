@@ -22,6 +22,7 @@
     <button class="tab" data-go="evidence">📸 Real Dhun evidence</button>
     <button class="tab" data-go="questions">🔬 Q1–Q7 revisited</button>
     <button class="tab" data-go="tests">🧪 Test gallery C1–L1</button>
+    <button class="tab" data-go="lenses">🪙 Lenses → Credits &amp; dMRV</button>
     <button class="tab" data-go="plfa">❄ PLFA calculator</button>
     <button class="tab" data-go="programme">₹ Programme</button>
   </nav>
@@ -249,9 +250,103 @@
     <p class="caption">Photos: Dhun (real, dhun.life) where credited; all test photos are <b>real published photographs</b> (IITA, CIMMYT, CSIRO, NPS, PWRDF, Wikimedia contributors — licences in assets/tests/*.txt and footer). They show the <i>method</i> elsewhere; for verification they must still be replaced by GPS-tagged Dhun field/lab photographs of the actual pilot tests. A blank/unknown is never reported as zero or success.</p>
   </section>
 
+  <!-- ============ LENSES → CREDITS & dMRV (ixo-style) ============ -->
+  <section id="lenses" class="block">
+    <p class="eyebrow2">05 · Lenses of regeneration → evidence → credits</p>
+    <h2>Every farm activity, converted into a credit — honestly</h2>
+    <p class="lead">Activities do <b>not</b> become credits by happening. Following ixo.world's documented model — <i>claim → decision-oracle facts → signed engine decision → verifiable credential → credit/payment consequence</i> — a Dhun activity earns credit only when its Measurement → Reporting → Verification chain survives checking against a stated rubric. Three tiers keep that honest:</p>
+    <div class="tierrow">
+      <div class="tier tA"><b>TIER A · Evidence units</b><p>Activity done + documented (GPS photo, raw file, lab cert, custody). Proves <i>it happened as recorded</i>. Never sold. Without Tier A, nothing else exists.</p></div>
+      <div class="tier tB"><b>TIER B · Verified outcome claims → SHADOW credits</b><p>Change vs baseline / paired control / reference, signed off by an independent reviewer. The units in the ledger &amp; simulator below. <b>Proposed, prototype, not issued, not tradable.</b></p></div>
+      <div class="tier tC"><b>TIER C · Standard credits (gated OFF in Year 1)</b><p>e.g. registry tCO₂e. Requires an eligible methodology, additionality, permanence, formal verification. Proposal: none guaranteed, none included. SOC numbers below show as <i>indicative, excluded</i>.</p></div>
+    </div>
+
+    <h3 class="subh">Six lenses — the same farm, read six ways</h3>
+    <div class="lensgrid">
+      <article class="lenscard"><img src="assets/tests/moisture.jpg" alt="Soil moisture sensor installation in a wheat field"><div><h4>💧 Lens 1 · Soil &amp; Water</h4><p class="lensq">“Where does the land hold water, and does management improve it?” — Q1, Q2, Q4 · C1–C4</p><p>Probes, infiltration rings, retention curves, pond gauge, wells. The claim is never “we watered” — it is a <i>paired difference</i>: cover vs control, plot vs reference, stage vs rain &amp; pumping.</p><p class="unit">Tier-B shadow unit: <b>ha-seasons with verified Δinfiltration / Δplant-available-water</b>, + <b>ML recorded storage</b> (fact, not attributed recharge).</p></div></article>
+      <article class="lenscard"><img src="assets/tests/climate.jpg" alt="Shielded Stevenson screen climate station"><div><h4>🌡️ Lens 2 · Climate &amp; Cooling</h4><p class="lensq">“Are matched places measurably cooler/wetter-air?” — Q3 · C5</p><p>Paired shielded loggers (project vs reference), co-located before/after, rain &amp; wind at the station. Satellite surface-T supplements — never replaces — air-T.</p><p class="unit">Tier-B shadow unit: <b>verified paired ΔT/ΔRH distributions</b> (exploratory, 2 pairs). Bioaerosol cooling: design-only, <b>zero credits</b>.</p></div></article>
+      <article class="lenscard"><img src="assets/tests/vegetation.jpg" alt="Vegetation quadrat frame and tape in the field"><div><h4>🦚 Lens 3 · Biodiversity &amp; Habitat</h4><p class="lensq">“Is habitat cover / occurrence changing at equal effort?” — Q3 · C7</p><p>Fixed transects, quadrats, bird points, photo points. A sighting is an occurrence record, not a trend; trends need repeated matched effort vs reference.</p><p class="unit">Tier-B shadow unit: <b>verified surviving native plants by species</b> + <b>occurrence records at fixed effort</b>.</p></div></article>
+      <article class="lenscard"><img src="assets/tests/soilcore.jpg" alt="Soil coring in the field"><div><h4>🌍 Lens 4 · Carbon &amp; Land Condition</h4><p class="lensq">“Is land condition improving without degrading elsewhere?” — C6 · UNCCD LDN logic</p><p>SOC stocks (BD × depth × coarse fragments), EC/pH/texture, PLFA markers, land-cover vs baseline. Avoid → Reduce → Reverse, within comparable land types.</p><p class="unit">Tier-B: <b>verified land-condition state claims</b>. Tier-C tCO₂e: <b>indicative only, excluded Year 1</b> (detectability + methodology unproven).</p></div></article>
+      <article class="lenscard"><img src="assets/tests/aquaculture.jpg" alt="Aerated aquaculture pond, Eluru India"><div><h4>🌾 Lens 5 · Livelihood &amp; Enterprise</h4><p class="lensq">“Which units earn a reproducible margin, and will buyers take them?” — Q6, Q7 · C8–C11, L1</p><p>Aquaculture, saline crops, spirulina, indigenous spinach — costed with family labour at a shadow wage, losses and rejections included, welfare/safety gates first.</p><p class="unit">Tier-B shadow unit: <b>verified saleable kg delivered</b> under quality/welfare pass + <b>auditable margin claims</b> (finance-readiness credential, not a saleable credit).</p></div></article>
+      <article class="lenscard"><img src="assets/dhun/restoring.jpg" alt="Community restoration at Dhun"><div><h4>📚 Lens 6 · Knowledge &amp; Governance</h4><p class="lensq">“Who decided, who learned, who was paid fairly?” — C11–C14</p><p>School sessions (≥30 Dhon School students + makerspace kids + elders), consent-based knowledge walks, pay/safety records, grievance trail. Restricted data stays restricted.</p><p class="unit">Tier-B shadow unit: <b>verified participant-sessions &amp; consent-governed knowledge records</b>; pay/safety = compliance facts, published only aggregated.</p></div></article>
+    </div>
+
+    <h3 class="subh" id="ledger-h">Activity → Evidence → Claim → Shadow-credit ledger <span class="proto">(filter it)</span></h3>
+    <p class="lead" style="margin-bottom:10px">Every farm activity in the programme, converted. “Enabler” rows earn no unit themselves — they are oracle facts without which dependent claims fail (no calibration log → no moisture credit; no equal-irrigation log → no cover credit; no pumping log → no well claim).</p>
+    <div class="layerbar" id="lensfilter">
+      <button class="chip active" data-lens="all">All lenses</button>
+      <button class="chip" data-lens="soil">💧 Soil &amp; Water</button>
+      <button class="chip" data-lens="climate">🌡️ Climate</button>
+      <button class="chip" data-lens="bio">🦚 Biodiversity</button>
+      <button class="chip" data-lens="carbon">🌍 Carbon &amp; Land</button>
+      <button class="chip" data-lens="live">🌾 Livelihood</button>
+      <button class="chip" data-lens="know">📚 Knowledge &amp; Gov.</button>
+      <input id="ledgerSearch" type="search" placeholder="Search activity or evidence…" aria-label="Search ledger">
+    </div>
+    <div class="ledwrap"><table class="ledger"><thead><tr><th>Farm activity</th><th>Lens · Tier</th><th>Evidence produced (Verification opens)</th><th>Claim it can support → shadow-credit unit</th><th>Status</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>
+    <p class="caption" id="ledgerCount"></p>
+
+    <h3 class="subh">How the process is documented — ixo-style dMRV, adapted to Dhun</h3>
+    <p class="lead">IXO's published flow (docs.ixo.world): a claim is submitted → an authorised <b>decision oracle</b> turns evidence into typed facts → the <b>decision engine</b> applies a published rubric to those frozen facts and <b>signs the decision</b> → the signed decision can release payment, issue a credential, or mint credit. Dhun runs the same shape with QField/loggers/lab certs as evidence and an independent human reviewer as the Year-1 oracle (ERA has been invited; not contracted).</p>
+    <div class="pipeline">
+      <div><span>1</span><b>Digital twin registered</b><p>Every plot, probe, well &amp; transect gets a stable ID + geometry (the satellite GIS above). Prototype DID: <code>did:web:dhun…/plot/S3-04</code></p></div>
+      <div><span>2</span><b>Claim + evidence submitted</b><p>Steward submits: “Pair 2 cover infiltration &gt; control by X mm/hr” + rings/timing/moisture/photos bundle.</p></div>
+      <div><span>3</span><b>Oracle facts</b><p>Completeness? Calibration valid? GPS/time sane? Paired control present? Each fact: true / false / <i>could-not-establish</i>.</p></div>
+      <div><span>4</span><b>Signed decision</b><p>Rubric applied to frozen facts → signed receipt, replayable by anyone. Prototype signer: independent reviewer (M2/M6/M11–12 gates).</p></div>
+      <div><span>5</span><b>Credential issued</b><p>SD-JWT verifiable-credential-shaped certificate linking prover, verifier, evidence hashes — inspectable, revocable.</p></div>
+      <div><span>6</span><b>Credit / money consequence</b><p>Prototype: <b>shadow credit</b> recorded + milestone recommendation. Real issuance/payment only under a Tier-C standard or signed contract.</p></div>
+    </div>
+    <div class="credwrap">
+      <div class="credcard">
+        <h4>Example claim certificate <span class="proto">PROTOTYPE — unsigned mock, invented numbers</span></h4>
+<pre>{
+  "claim": "CLM-DHUN-C1-014",
+  "subject": "did:web:dhun.example/plot-pair/S3-P2",
+  "claim_type": "infiltration_gain_vs_paired_control",
+  "claimant": "site-steward (ST) · co-signed Sunil",
+  "evidence": ["ring_raw.csv", "calibration_QA.pdf",
+               "gps_photos/", "antecedent_moisture.csv"],
+  "oracle_facts": {
+    "evidence_complete": true,
+    "calibration_valid": true,
+    "paired_control_present": true,
+    "reference_plot_intact": "could-not-establish"
+  },
+  "decision": "PENDING — independent reviewer signature",
+  "credit_effect": "0 issued · 0.42 ha-season shadow units proposed if signed",
+  "tier": "B (shadow) — no registry credit implied"
+}</pre>
+      </div>
+      <div class="trustbox"><b>IXO's trust boundary — printed on Dhun's too:</b><p>A signed decision shows the evidence met the <i>stated rules</i>. It does not prove the measurement is true or the outcome is correct. That is why Dhun keeps raw files, paired controls, reference plots, calibration and replayable calculations — and why null results get published, not buried.</p></div>
+    </div>
+
+    <h3 class="subh">Shadow-credit simulator <span class="proto">scenario arithmetic — adjust, watch per-lens units (never summed into one score)</span></h3>
+    <div class="simgrid">
+      <div class="simcard">
+        <div class="fieldrow"><label>Verified cover-trial area (ha)</label><input type="number" id="simHa" value="1.2" step="0.1" min="0"></div>
+        <div class="fieldrow"><label>Δ infiltration vs control (mm/hr)</label><input type="number" id="simInfil" value="8" step="0.5"></div>
+        <div class="fieldrow"><label>Δ plant-available water capacity (mm)</label><input type="number" id="simPaw" value="4" step="0.5"></div>
+        <div class="fieldrow"><label>Pond storage recorded (ML)</label><input type="number" id="simPond" value="12" step="0.5" min="0"></div>
+        <div class="fieldrow"><label>Native plants established</label><input type="number" id="simTrees" value="2000" step="50" min="0"></div>
+        <div class="fieldrow"><label>Survival at census (%)</label><input type="number" id="simSurv" value="75" step="1" min="0" max="100"></div>
+        <div class="fieldrow"><label>Verified saleable pilot output delivered (kg)</label><input type="number" id="simKg" value="800" step="10" min="0"></div>
+        <div class="fieldrow"><label>ΔSOC (t C/ha) — ⚠ Year-1 indicative only</label><input type="number" id="simSoc" value="0.15" step="0.05"></div>
+        <div class="fieldrow"><label>Area for SOC calc (ha)</label><input type="number" id="simSocHa" value="10" step="1" min="0"></div>
+      </div>
+      <div class="simout" id="simOut"></div>
+    </div>
+
+    <h3 class="subh">One record, three audiences — alignment by design</h3>
+    <div class="aligngrid">
+      <div class="aligncard"><h4>🔬 Science alignment</h4><p><b>Sees:</b> protocols, raw series, uncertainty, nulls. <b>Checks:</b> replay from raw — calibration, custody, paired design (Q1–Q4). <b>Decides:</b> what the white paper may claim, and what transfers to a second landscape. ERA/independent review signs at M2, M6, M11–12.</p></div>
+      <div class="aligncard"><h4>🌱 Regeneration alignment</h4><p><b>Sees:</b> per-plot lens dashboard (satellite GIS + claims). <b>Checks:</b> today's photos &amp; logs (Sunil/Vinod/stewards). <b>Decides:</b> adapt or stop a practice at the Q4 gate; which zones stay undisturbed; planting/irrigation changes — recorded as new claims, not rewrites of baseline.</p></div>
+      <div class="aligncard"><h4>💰 Financing alignment</h4><p><b>Sees:</b> signed decision receipts + milestone gates (₹11L → baseline/atlas → M6 → handover), Tier-A/B/C separated. <b>Checks:</b> frozen facts behind every payment recommendation — ixo's “money waits for proof”, adapted. <b>Decides:</b> release milestone, fund pilots, or open Tier-C eligibility diligence. No one is sold a credit at this stage.</p></div>
+    </div>
+  </section>
+
   <!-- PLFA -->
   <section id="plfa" class="block">
-    <p class="eyebrow2">05 · PLFA — existing plot vs new plot</p>
+    <p class="eyebrow2">06 · PLFA — existing plot vs new plot</p>
     <h2>PLFA microbial profiling: why “baseline” only works on the new plot</h2>
     <div class="plfag">
       <figure><img src="assets/tests/plfa-lab.jpg" alt="Frozen soil samples prepared for PLFA laboratory analysis"><figcaption><b>Field collection:</b> profile pit, depth-labelled samples — then frozen custody to lab, matched baseline/repeat pairs. <i>Real photo: CSIRO soil profile &amp; samples (CC BY 3.0).</i> Broad community markers only — not species ID, not proof of stable carbon.</figcaption></figure>
@@ -279,7 +374,7 @@
 
   <!-- PROGRAMME -->
   <section id="programme" class="block">
-    <p class="eyebrow2">06 · Programme, cost &amp; timeline</p>
+    <p class="eyebrow2">07 · Programme, cost &amp; timeline</p>
     <h2>Core ₹41 lakh (M1–M12) · optional modules are incremental, gated, and some cannot be retrofitted</h2>
     <p class="lead">Indicative planning allowances, not vendor quotations — lab (₹2L) and instrument (₹5L) provisions sit <i>inside</i> the core and must be validated against written quotes before the full package is promised. No general contingency. If quotes exceed provisions: approve a variation or reduce scope — protect the pre-earthworks baseline first.</p>
     <div class="progg">
