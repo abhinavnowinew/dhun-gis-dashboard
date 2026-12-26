@@ -12,54 +12,164 @@
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <div class="brand"><span class="mark">DF</span><div><b>Dhun × FreeDesign</b><small>v2 rebuilt · satellite GIS · research questions revisited</small></div></div>
-    <p class="topnote">Illustrative scope &amp; fees, not a quotation. Pilot charts are reporting prototypes, <b>not Dhun results</b>. Choices stay in this browser.</p>
+<header class="ix-nav">
+  <div class="wrap ix-nav-in">
+    <a class="ix-brand" href="#top" aria-label="Dhun home"><span class="mark">DF</span><span class="ix-word"><b>Dhun</b><small>× FreeDesign · credits from evidence</small></span></a>
+    <nav class="ix-links" aria-label="Main navigation">
+      <a href="#lenses">Solutions</a><a href="#how">Decisions</a><a href="#markets">Markets</a><a href="#developers">Developers</a><a href="#stewards">Stewards</a>
+    </nav>
+    <div class="ix-actions">
+      <a class="ix-portal" href="#satellite">GIS Portal ↗</a>
+      <a class="ix-cta" href="#programme">Talk to FreeDesign</a>
+    </div>
   </div>
-  <nav class="tabs wrap" id="tabs">
-    <button class="tab active" data-go="satellite">🛰 Satellite GIS</button>
-    <button class="tab" data-go="evidence">📸 Real Dhun evidence</button>
-    <button class="tab" data-go="questions">🔬 Q1–Q7 revisited</button>
-    <button class="tab" data-go="tests">🧪 Test gallery C1–L1</button>
-    <button class="tab" data-go="lenses">🪙 Lenses → Credits &amp; dMRV</button>
-    <button class="tab" data-go="plfa">❄ PLFA calculator</button>
-    <button class="tab" data-go="programme">₹ Programme</button>
-  </nav>
 </header>
 
-<!-- HERO -->
-<section class="hero">
+<!-- IXO-STYLE HERO : field record + illustrative claim -->
+<section class="ix-hero" id="top">
   <img src="assets/dhun/ecology-bg.webp" alt="Dhun bioreserve landscape, Jaipur">
-  <div class="hero-shade"></div>
-  <div class="wrap hero-in">
-    <p class="eyebrow">Chak Gulabpura, Jaipur · 26.711302, 75.590133 · 500-acre existing bioreserve → 50-acre new pilot &lt;500 m away</p>
-    <h1>The last site started without a baseline.<br>This one starts with evidence.</h1>
-    <p class="hero-p">The first version of this tool drew a schematic rectangle. That was worthless for decisions. This version puts every sample on <b>live satellite imagery of the real, verified Dhun location</b>, shows <b>real Dhun before/after photography</b>, shows what each test actually looks like in the field, and rewrites every research question so it can fail.</p>
-    <div class="hero-stats">
-      <div><b>300,000+</b><span>trees at Dhun</span></div>
-      <div><b>10</b><span>freshwater bodies</span></div>
-      <div><b>600M L</b><span>rainwater harvested</span></div>
-      <div><b>180+</b><span>bird species</span></div>
-      <div><b>8°C</b><span>cooler — Dhun claim*</span></div>
-      <div><b>75 km²</b><span>watershed studied</span></div>
+  <div class="ix-scrim"></div>
+  <div class="ix-hud" aria-hidden="true">
+    <span class="ix-corner tl"></span><span class="ix-corner tr"></span><span class="ix-corner bl"></span><span class="ix-corner br"></span>
+    <div class="ix-hudtop"><span>FIELD RECORD · DHUN PILOT</span><span>Plot 14 / 50 acres</span></div>
+    <div class="ix-hudbox"><span>Soil-cover trial · 12 plots</span></div>
+  </div>
+  <aside class="ix-claimcard" aria-label="Illustrative Dhun claim">
+    <div class="ix-claimhead"><span>Claim DHN-0014</span><span>Illustrative</span></div>
+    <p>Cover vs control, Pair 2 — infiltration &amp; moisture</p>
+    <ol>
+      <li class="is-current"><i></i>Work recorded<em>Sunil · Vinod · 12 plots</em></li>
+      <li><i></i>Evidence attached<em>Logger files · photos · custody</em></li>
+      <li><i></i>Oracle checked<em>4 of 4 criteria</em></li>
+      <li><i></i>Decision signed<em>Independent reviewer — pending</em></li>
+      <li><i></i>Shadow credit proposed<em>0 issued until signed</em></li>
+    </ol>
+  </aside>
+  <div class="wrap ix-hero-copy">
+    <h1><span>Put people,</span> <span>traditional knowledge</span> <span>and evidence to work.</span></h1>
+    <p class="ix-lead"><strong>Dhun turns farm activities into proven regeneration outcomes that move money.</strong></p>
+    <p class="ix-sub">Dhun Decisions checks field evidence against published rules and returns a signed decision. Your finance partner releases the milestone.</p>
+    <div class="ix-hero-actions">
+      <a class="ix-btn" href="#programme">Talk to Dhun × FreeDesign →</a>
+      <a class="ix-textlink light" href="#how">See how a credit is made →</a>
     </div>
-    <p class="fine">*Existing-campus claims: dhun.life/ecology. They are context for the new pilot — <b>none of them is a pilot result</b>. The pilot has not run yet, so there are no pilot results to show. Any chart marked “prototype” illustrates the reporting format only.</p>
+    <p class="ix-fine">Illustrative scope &amp; fees, not a quotation. Pilot charts are reporting prototypes, not Dhun results. Choices stay in this browser.</p>
+  </div>
+</section>
+
+<!-- PROOF STRIP (ixo pattern, Dhun numbers) -->
+<section class="ix-proof" aria-label="Dhun in numbers">
+  <div class="wrap"><ul>
+    <li><strong>36</strong><span>farm activities mapped to evidence and credit units in one ledger</span><a class="ix-textlink" href="#markets">Explore credits created →</a></li>
+    <li><strong>0</strong><span>standard credits issued in Year 1 — by design (Tier-C gate stays shut)</span><a class="ix-textlink" href="#lenses">Read the trust boundary →</a></li>
+    <li><strong>~600M litres</strong><span>rainwater harvested at the existing Dhun bioreserve</span><a class="ix-textlink" href="#evidence">See the real evidence →</a></li>
+  </ul></div>
+</section>
+
+<!-- MONEY WAITS FOR PROOF → Dhun version -->
+<section class="ix-section wrap" id="how">
+  <div class="ix-heading">
+    <h2>Finance waits for proof. Regeneration proof is still done by hand.</h2>
+    <p>Someone has to check each claim before it counts: who did the work, where the photo was taken, whether the probe was calibrated, whether the control plot really got the same water. Dhun checks that evidence against published rules and signs the decision — so finance, science and the field team can all see <i>why</i> a credit exists.</p>
+  </div>
+  <figure class="ix-poster">
+    <div>
+      <p class="ix-mono">REGENERATION WAITS FOR PROOF · ONE SEASON, FOUR CHECKS</p>
+      <h3>One activity.<br>Four checks before it becomes credit.</h3>
+      <p>Follow it by hand, then on Dhun Decisions. Tap a step:</p>
+      <div class="ix-flow" id="flowChips">
+        <button class="ix-flowchip active" data-step="0">Claim</button><button class="ix-flowchip" data-step="1">Match</button><button class="ix-flowchip" data-step="2">Check</button><button class="ix-flowchip" data-step="3">Close gaps</button><button class="ix-flowchip" data-step="4">Authorise</button><button class="ix-flowchip" data-step="5">Credit</button>
+      </div>
+      <p class="ix-flowexplain" id="flowExplain" aria-live="polite"></p>
+    </div>
+    <figcaption>Illustrative. Steps and people vary by activity — Q1 infiltration is not Q7 hotel delivery. Dhun Decisions signs the decision; your finance partner releases the money.</figcaption>
+  </figure>
+  <details class="ix-transcript"><summary>Read the flow</summary><ol>
+    <li>The work is done and a claim is made with its evidence — GPS photo, logger file, lab certificate. The credit waits for proof.</li>
+    <li>By hand, each check is a hand-off: readings are re-typed, calibration is taken on trust, a missing pumping log sends the claim back, and it waits for sign-off. Weeks pass.</li>
+    <li>On Dhun Decisions, identity, GPS/time, calibration and paired controls are checked against the rubric. Gaps go to a steward as exceptions — the claim moves only when the fact can be established.</li>
+    <li>The decision is signed. A shadow credit is recorded and the milestone recommendation is released, linked to the exact evidence that earned it.</li>
+  </ol></details>
+  <div class="ix-chapters">
+    <article><h3>Dhun Decisions</h3><p>Decision automation for farm claims. Turn photos, logger files, lab certs and satellite layers into decisions backed by evidence. Apply your rules, keep people in control of exceptions, and get a signed receipt for every credit.</p><a class="ix-textlink" href="#lenses">Automate your decisions →</a></article>
+    <article><h3>Milestone payments</h3><p>Connect finance releases to signed decisions. Dhun keeps the record of <i>why</i> a payment was approved — ₹11L on appointment, then baseline/atlas, M6 gate, handover — under your limits and approval rules.</p><a class="ix-textlink" href="#programme">Pay for work you can verify →</a></article>
+    <article><h3>Steward Asks <span class="proto-inline">prototype concept</span></h3><p>A separate idea built on the same rails: anyone commissions farm work — a transect, a soil sampling round, a planting census — and stewards are paid from a reserved budget only when the evidence passes the oracle.</p><a class="ix-textlink" href="#ledger-h">Explore the activity ledger →</a></article>
+  </div>
+  <p class="ix-note">Start with the right tools: <a class="ix-textlink" href="#developers">the Dhun credential schema, GIS layers and claim protocol</a> below.</p>
+</section>
+
+<!-- WHERE DHUN IS AT WORK (ixo stories pattern) -->
+<section class="ix-pale" id="stewards">
+  <div class="wrap ix-section">
+    <div class="ix-heading"><h2>Where Dhun is already at work.</h2><p>A barren, saline plot wants water. A watershed wants ponds that hold. A school wants students on the land. Here is where the evidence already comes from — the new pilot inherits this standard, not its numbers.</p></div>
+    <div class="ix-stories">
+      <article><figure><img src="assets/dhun/after.jpg" alt="Dhun bioreserve after restoration"><figcaption>Dhun bioreserve · dhun.life</figcaption></figure><p class="ix-kicker">500 acres · In production</p><h3>Barren land, restored to a living bioreserve.</h3><p>Since 2013: 300,000+ trees, 10 freshwater bodies, 180+ bird species. The same before/after honesty — fixed points, same season — is what the 50-acre pilot's photo points (C7) must reproduce.</p><p class="ix-who">With Dhun Life</p><a class="ix-textlink" href="#evidence">See the transformation →</a></article>
+      <article><figure><img src="assets/dhun/soil.jpg" alt="Soil and water restoration work at Dhun"><figcaption>Water systems · dhun.life</figcaption></figure><p class="ix-kicker">75 km² watershed · 60 ponds built</p><h3>Watersheds holding rain where it falls.</h3><p>Dhun mapped a 75 km² watershed and built 60 farm ponds (~2.5M litres each). Pilot Q2 applies the same discipline at plot scale: stage, rain and pumping logged together — never “recharge” by assertion.</p><p class="ix-who">With The I Love Foundation &amp; Deshpande Foundation</p><a class="ix-textlink" href="#q2">Read Q2 →</a></article>
+      <article><figure><img src="assets/dhun/restoring.jpg" alt="Community-led restoration at Dhun"><figcaption>Community restoration · dhun.life</figcaption></figure><p class="ix-kicker">Food forests · Community-led</p><h3>People planting, paid and learning on the land.</h3><p>Community-led restoration has planted 5,000+ native trees on degraded commons. The pilot's Sunil and Vinod lead the same work here — steward claims are signed by the people who did them.</p><p class="ix-who">With local stewards &amp; the Dhon school programme</p><a class="ix-textlink" href="#questions">Read Q1–Q7 →</a></article>
+    </div>
+    <p class="ix-note">The new 50-acre pilot sits &lt;500 m from this bioreserve, on real satellite imagery below. <a class="ix-textlink" href="#satellite">Open the GIS twin →</a></p>
+  </div>
+</section>
+
+<!-- MARKETS : credits created in Dhun's process -->
+<section class="ix-section wrap" id="markets">
+  <p class="ix-eyebrow">Markets · Outcome certificates</p>
+  <div class="ix-heading"><h2>Credits created in Dhun's process.</h2><p>Like IXO impact credits, a Dhun credit is a <i>verified outcome state</i> — linked to an outcome certificate carrying the credentials of everyone who produced, measured, reported and verified it, plus the evidence behind the claim. Unlike a marketplace, nothing here is for sale in Year 1: these are the credit denominations the process <i>creates</i>, held at Tier B until a standard, a verifier and a buyer independently say yes.</p></div>
+  <div class="ix-creditgrid">
+    <article><p class="ix-kicker">💧 Soil &amp; Water · Tier B</p><h3>Verified Soil-Water Outcome</h3><p><b>Unit:</b> 1 ha-season with signed Δ vs paired control (infiltration mm/hr, moisture persistence, Δ plant-available water mm).</p><p class="ix-status">Prototype · not issued</p></article>
+    <article><p class="ix-kicker">💧 Water storage · Tier B fact</p><h3>Recorded Water Storage</h3><p><b>Unit:</b> 1 ML of stage-derived storage recorded with assumptions printed. A fact credit — attributed recharge is a separate, harder claim.</p><p class="ix-status">Prototype · not issued</p></article>
+    <article><p class="ix-kicker">🦚 Biodiversity · Tier B</p><h3>Verified Living Native</h3><p><b>Unit:</b> 1 native plant alive at census, by species, GPS-tagged plot. Planting alone earns nothing; survival is the outcome.</p><p class="ix-status">Prototype · not issued</p></article>
+    <article><p class="ix-kicker">🌡️ Climate · Tier B exploratory</p><h3>Paired Cooling Distribution</h3><p><b>Unit:</b> verified seasonal Δair-T/ΔRH distribution, project vs matched reference. Two pairs cannot claim regional cooling.</p><p class="ix-status">Prototype · not issued</p></article>
+    <article><p class="ix-kicker">🌾 Livelihood · Tier B</p><h3>Verified Delivered Produce</h3><p><b>Unit:</b> 1 kg delivered &amp; accepted under signed offtake, welfare/quality pass. Expressions of interest = 0 units.</p><p class="ix-status">Prototype · not issued</p></article>
+    <article><p class="ix-kicker">🌍 Carbon &amp; land · Tier C gated</p><h3>Land-Condition State</h3><p><b>Unit (Tier B):</b> verified strata state vs baseline. <b>tCO₂e (Tier C): excluded Year 1</b> — detectability and methodology unproven.</p><p class="ix-status red">Gated OFF · 0 issuable</p></article>
+  </div>
+  <p class="ix-note">Every unit above traces to a row in the <a class="ix-textlink" href="#ledger-h">36-activity ledger</a> and a number in the <a class="ix-textlink" href="#lenses">shadow-credit simulator</a>. No price is quoted because no market exists yet — inventing one would be the first dishonest claim on this page.</p>
+</section>
+
+<!-- USE / DOORS (ixo pattern) -->
+<section class="ix-section wrap" id="use">
+  <div class="ix-heading"><h2>Don't wait to get results.</h2><p>Every week spent chasing evidence or waiting for sign-off is a week the monsoon doesn't wait for. Put one real claim through the process today.</p></div>
+  <div class="ix-use">
+    <article class="ix-door ix-door-main">
+      <p class="ix-kicker">For you and your team</p><h3>Dhun GIS Portal</h3>
+      <p>Give the 50-acre pilot a place to start. Open the satellite twin, bring in stewards and specialists, and turn a plot into the next signed claim. Web, field and lab in one record.</p>
+      <figure><img src="assets/dhun/dhun-and-jaipur.jpg" alt="Dhun and Jaipur temperature context from dhun.life"><figcaption>Satellite twin + temperature context. Illustrative boundary — replace with surveyed KML at M1.</figcaption></figure>
+      <div class="ix-actions-row"><a class="ix-btn" href="#satellite">Open GIS twin →</a><a class="ix-textlink" href="#start">Draft your first claim →</a></div>
+    </article>
+    <div class="ix-doorstack">
+      <article class="ix-door" id="developers"><p class="ix-kicker">For builders</p><h3>Dhun data model</h3><p>QField capture → PostGIS twin → evidence bundle → oracle facts → signed credential. The claim schema and GIS layers are the integration surface — start with one service, then build around a real need.</p><a class="ix-textlink" href="#lenses">See the credential schema →</a></article>
+      <article class="ix-door"><p class="ix-kicker">For organisations</p><h3>Dhun Decisions</h3><p>Automate the decisions that hold work back: milestone releases, pilot go/no-go, practice adoption. Define the evidence and rules once; keep people in control of exceptions.</p><div class="ix-actions-row"><a class="ix-btn small" href="#programme">Talk to FreeDesign</a><a class="ix-textlink" href="#programme">How the ₹41L milestones work →</a></div></article>
+      <article class="ix-door"><p class="ix-kicker">For issuers and funders</p><h3>Outcome certificates</h3><p>Turn a verified outcome into a digital certificate, linked to its evidence and issued on the issuer's terms, that partners can check before they fund or acquire it. Tier C opens only when a standard says so.</p><a class="ix-textlink" href="#markets">Turn verified outcomes into assets →</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- START WITH A CLAIM (Topic composer pattern) -->
+<section class="ix-section wrap" id="start">
+  <div class="ix-composer">
+    <div class="ix-composer-head"><span class="ix-hash" aria-hidden="true">#</span><h2>Start with a claim</h2></div>
+    <p class="ix-intro">Claims bring stewards, specialists and finance into one room around one piece of evidence. This is a great way to experience Dhun dMRV yourself — draft a claim for this season and watch it become a credit path.</p>
+    <form id="claimForm">
+      <label class="ix-sr" for="claimText">What would you like to make happen?</label>
+      <textarea id="claimText" rows="3" maxlength="400" required placeholder="What would you like to make happen? e.g. Prove cover improves infiltration in Pair 2 before monsoon"></textarea>
+      <div class="ix-composer-row">
+        <label>Lens <select id="claimLens">
+          <option value="soil">💧 Soil &amp; Water</option><option value="climate">🌡️ Climate &amp; Cooling</option><option value="bio">🦚 Biodiversity</option><option value="carbon">🌍 Carbon &amp; Land</option><option value="live">🌾 Livelihood</option><option value="know">📚 Knowledge &amp; Governance</option>
+        </select></label>
+        <button class="ix-btn" type="submit">Draft my claim ↗</button>
+      </div>
+    </form>
+    <p class="ix-note">Your context stays here. Nothing is uploaded, sent or published by this prototype — drafts live only in this browser.</p>
+    <div class="ix-flow" id="claimSuggest" aria-label="Example claims">
+      <button type="button" class="ix-flowchip" data-suggest="Raise infiltration in Pair 2 by ≥5 mm/hr vs control by M10, same irrigation">Infiltration claim</button>
+      <button type="button" class="ix-flowchip" data-suggest="Record 12 ML pond storage through first wet season with stage–volume assumptions printed">Pond storage claim</button>
+      <button type="button" class="ix-flowchip" data-suggest="Deliver 800 kg accepted produce under signed hotel offtake, welfare pass">Offtake claim</button>
+    </div>
+    <div id="claimDrafts" aria-live="polite"></div>
   </div>
 </section>
 
 <main class="wrap">
-
-  <!-- correcting box -->
-  <section class="fixbox">
-    <h2>What was wrong with v1 — and what changed</h2>
-    <div class="fixgrid">
-      <div><b>Canvas schematic, invented-looking points</b><p>Fake plot quadrants with no geography.</p><span class="now">→ Now: Leaflet + Esri World Imagery centred on the verified Google pin for Dhun, 26.711302 / 75.590133.</span></div>
-      <div><b>Research questions compressed into pills</b><p>Names, not questions. Nothing could be falsified.</p><span class="now">→ Now: Q1–Q7 each with hypothesis, exact protocol, reporting prototype, verification evidence, confounders, and what-null-result-means.</span></div>
-      <div><b>No photographs at all</b><p>No sense of what a double-ring test or a shielded logger looks like.</p><span class="now">→ Now: real Dhun photos + real published test-method photographs (credited), replacing schematic icons.</span></div>
-      <div><b>“Results” implied</b><p>Dashboard numbers read like outcomes.</p><span class="now">→ Now: hard line — existing Dhun results (sourced) vs pilot reporting prototypes (labelled, invented example data).</span></div>
-    </div>
-  </section>
 
   <!-- SATELLITE -->
   <section id="satellite" class="block">
@@ -398,10 +508,19 @@
   </section>
 </main>
 
-<footer>
+<footer class="ix-footer">
   <div class="wrap">
-    <p><b>Sources &amp; honesty notes.</b> Dhun location claim: Google Places geo for Dhun, Chak Gulabpura (26.711302, 75.590133). Existing-campus figures &amp; before/after photos: dhun.life/ecology. Satellite basemap: Esri World Imagery. Test photographs are real published method photos, credited per figure and in assets/tests/*.txt (IITA, CIMMYT, CSIRO, NPS, PWRDF, Wikimedia). The app-generated images requested for this rebuild failed (invalid credential) and were <b>not</b> used. Method photos from other sites illustrate technique only — verification requires GPS-tagged Dhun photos of the actual tests. All “prototype” charts use invented example data. Dashed pilot boundary is indicative and unverified pending Dhun’s surveyed KML/SHP/GeoJSON.</p>
-    <p>Prepared by Abhinav Dey | FreeDesign · Offline-prototype logic, published for review · Illustrative scope and fees, not a quotation · No credits, buyer contract, formal verification or publication guaranteed.</p>
+    <div class="ix-foot-top">
+      <div><span class="mark">DF</span><p class="ix-foot-statement">Make the right things happen — on the land.</p><p class="ix-foot-small">Layout &amp; pattern adapted from ixo.world (Decisions / claims / outcome certificates). All copy, credits and evidence are Dhun's own prototype — no affiliation, no issuance.</p></div>
+      <nav class="ix-foot-links" aria-label="Footer">
+        <div><h3>Products</h3><a href="#how">Dhun Decisions</a><a href="#programme">Milestone payments</a><a href="#satellite">GIS Portal</a><a href="#markets">Credit markets</a><a href="#lenses">Credentials</a></div>
+        <div><h3>Solutions</h3><a href="#lenses">Soil &amp; Water</a><a href="#lenses">Climate &amp; Biodiversity</a><a href="#lenses">Livelihoods</a><a href="#questions">Research questions</a><a href="#tests">Test gallery</a></div>
+        <div><h3>Developers</h3><a href="#developers">Data model</a><a href="#lenses">Claim schema</a><a href="#satellite">GIS layers</a><a href="https://github.com/abhinavnowinew/dhun-gis-dashboard" target="_blank" rel="noopener">GitHub</a><a href="https://docs.ixo.world" target="_blank" rel="noopener">IXO documentation</a></div>
+        <div><h3>Company</h3><a href="#evidence">Dhun Life</a><a href="#programme">FreeDesign proposal</a><a href="#stewards">Stewards</a><a href="#start">Start a claim</a></div>
+      </nav>
+    </div>
+    <p class="ix-foot-sources"><b>Sources &amp; honesty notes.</b> Location: Google Places geo, Dhun Chak Gulabpura (26.711302, 75.590133). Existing-campus figures &amp; photos: dhun.life/ecology. Basemap: Esri World Imagery. Test photos are real published method photos credited per figure / assets/tests/*.txt — technique only; verification requires GPS-tagged Dhun photos. Prototype charts use invented example data. Dashed pilot boundary is indicative/unverified pending surveyed KML/SHP/GeoJSON.</p>
+    <div class="ix-foot-bottom"><span>© 2026 Dhun × FreeDesign · prototype for review</span><span>Goodwill is abundant. Verified regeneration is scarce.</span><span><a href="#lenses">Trust &amp; data</a> · <a href="#programme">Illustrative fees, not a quotation — no credits, buyer contract, formal verification or publication guaranteed</a></span></div>
   </div>
 </footer>
 

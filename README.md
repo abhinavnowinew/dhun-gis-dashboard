@@ -1,4 +1,4 @@
-# Dhun × FreeDesign — Satellite GIS & Research Questions (v2)
+# Dhun × FreeDesign — IXO-style Credits Site · Satellite GIS & Research Questions (v3)
 
 Live: https://dhun-gis-site.vercel.app · Repo: https://github.com/abhinavnowinew/dhun-gis-dashboard
 

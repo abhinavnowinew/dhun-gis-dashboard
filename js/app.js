@@ -230,3 +230,41 @@ function sim(){
 }
 ['simHa','simInfil','simPaw','simPond','simTrees','simSurv','simKg','simSoc','simSocHa'].forEach(id=>$('#'+id)?.addEventListener('input',sim));
 sim();
+
+/* ---------- IXO-style front door: four-checks explainer + claim composer ---------- */
+const FLOWTXT=[
+ 'Step 1 · CLAIM — The work is done in the field and a claim is made with evidence attached: GPS photos, logger files, lab certificates. The credit waits for proof.',
+ 'Step 2 · MATCH — Identities and plots are matched automatically: this probe, this plot ID, this steward, this timestamp. A photo from the wrong plot stops here.',
+ 'Step 3 · CHECK — The oracle checks criteria against the rubric: calibration valid? Paired control present? Equal irrigation logged? Each fact is true, false, or could-not-establish.',
+ 'Step 4 · CLOSE GAPS — A gap goes back to the steward as an exception with the exact missing item named — not a rejected season. Evidence is completed, then rechecked.',
+ 'Step 5 · AUTHORISE — The engine applies the published rules to the frozen facts and an independent reviewer signs. The decision receipt is replayable by anyone.',
+ 'Step 6 · CREDIT — A Tier-B shadow credit is recorded against the claim and the milestone recommendation is released to finance. Standard (Tier-C) issuance stays gated OFF in Year 1.'];
+const flowExplain=$('#flowExplain');
+function setFlow(i){
+  $$('#flowChips .ix-flowchip').forEach((b,j)=>b.classList.toggle('active',j===i));
+  if(flowExplain) flowExplain.textContent=FLOWTXT[i];
+}
+$$('#flowChips .ix-flowchip').forEach(b=>b.addEventListener('click',()=>setFlow(+b.dataset.step)));
+setFlow(0);
+/* auto-advance like ixo's 24-second explainer, pause on interaction */
+let flowTimer=setInterval(()=>{const cur=$('#flowChips .ix-flowchip.active');const n=cur?((+cur.dataset.step+1)%6):0;setFlow(n);},4000);
+$$('#flowChips .ix-flowchip').forEach(b=>b.addEventListener('click',()=>{clearInterval(flowTimer);},{once:true}));
+
+/* claim composer — local drafts only, nothing sent */
+const LENS2={soil:'💧 Soil & Water',climate:'🌡️ Climate & Cooling',bio:'🦚 Biodiversity',carbon:'🌍 Carbon & Land',live:'🌾 Livelihood',know:'📚 Knowledge & Governance'};
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadDrafts(){try{return JSON.parse(localStorage.getItem('dhunClaims')||'[]')}catch(e){return[]}}
+function saveDrafts(d){try{localStorage.setItem('dhunClaims',JSON.stringify(d))}catch(e){}}
+function renderDrafts(){
+  const d=loadDrafts(); const box=$('#claimDrafts'); if(!box) return;
+  box.innerHTML=d.map((x,i)=>`<div class="claimdraft"><b>DRAFT ${String(i+1).padStart(2,'0')} · ${esc(LENS2[x.lens]||x.lens)} · STATUS: EVIDENCE NEEDED</b>${esc(x.text)}<span>Next check: match plot ID + attach GPS evidence → oracle facts → independent signature → Tier-B shadow credit. Stored only in this browser.</span></div>`).join('');
+}
+$$('#claimSuggest [data-suggest]').forEach(b=>b.addEventListener('click',()=>{$('#claimText').value=b.dataset.suggest;$('#claimText').focus();}));
+$('#claimForm')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('#claimText').value.trim(); if(!text) return;
+  const d=loadDrafts(); d.unshift({text,lens:$('#claimLens').value,ts:Date.now()}); saveDrafts(d.slice(0,12));
+  $('#claimText').value=''; renderDrafts();
+  $('#claimDrafts')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+renderDrafts();
