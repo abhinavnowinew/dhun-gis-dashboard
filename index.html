@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhun × FreeDesign — Regenerative Landscape GIS & Sampling Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="logo">
+      <span class="logo-mark">DF</span>
+      <div class="logo-text">
+        <div class="logo-main">Dhun × FreeDesign</div>
+        <div class="logo-sub">Offline planning tool · Regenerative Landscape GIS Atlas</div>
+      </div>
+    </div>
+    <div class="note">Illustrative scope and fees, not a quotation. Nothing is sent or published — choices stay in this browser session.</div>
+  </div>
+</header>
+
+<!-- ============ NAV ============ -->
+<nav class="site-nav">
+  <div class="container">
+    <a href="#dashboard" class="nav-link active" data-view="dashboard">Regeneration Dashboard</a>
+    <a href="#gis" class="nav-link" data-view="gis">GIS Sampling Calculator</a>
+    <a href="#scope" class="nav-link" data-view="scope">Pilot Scope & Intent</a>
+    <a href="#pillars" class="nav-link" data-view="pillars">Three Pillars</a>
+    <a href="#dmrv" class="nav-link" data-view="dmrv">DMRV Framework</a>
+    <a href="#next" class="nav-link" data-view="next">Next Steps</a>
+  </div>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<main class="site-main container">
+  <section id="dashboard" class="view active">
+    <div class="view-header">
+      <h1>Regeneration Dashboard</h1>
+      <p class="view-lead">50-acre barren pilot site &lt;500 m from Dhon — earmarked for team accommodation and future institutions. Goal: regenerate to Dhon's green, water-sufficient, food-sufficient standard before next monsoon.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value">50 acres</div>
+        <div class="stat-label">Pilot site area (barren)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">&lt;500 m</div>
+        <div class="stat-label">Distance from Dhon campus</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">4 strata</div>
+        <div class="stat-label">Soil sampling strata (6 pts each)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">12 mo</div>
+        <div class="stat-label">Programme duration target</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">₹41 lakh</div>
+        <div class="stat-label">Indicative core programme fee</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Key people on ground (Sunil, Vinod, + steward)</div>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+      <div class="panel">
+        <h2>Pilot Scope & Intent</h2>
+        <ul class="checklist">
+          <li><strong>Regenerate to match Dhon's standard</strong> — green, water-sufficient, food-sufficient before next monsoon.</li>
+          <li><strong>Fuse traditional knowledge + technology</strong> to fast-track regeneration and build a replicable regional playbook.</li>
+          <li><strong>Water & geology broadly similar</strong> across the surrounding region — transferable learnings.</li>
+          <li><strong>School programme</strong> — 30 Dhon School students minimum, village kids from makerspace, elders from extended communities invited.</li>
+        </ul>
+        <div class="key-people">
+          <strong>Key people on the ground:</strong><br>
+          <span class="badge person">Sunil — principal driver of regeneration</span>
+          <span class="badge person">Vinod — leads most plantation work</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Three Pillars</h2>
+        <div class="pillar-grid">
+          <div class="pillar-card p1">
+            <span class="pillar-num">1</span>
+            <h3>Scientific documentation</h3>
+            <p>Publishable white paper (Cambridge or equivalent). Baseline was not captured rigorously at Dhon originally — this new site is the chance to do it right. Parameters: soil moisture, water retention curves, well levels, and more. Avoid the missed carbon-credit enrolment caused by lack of baseline data.</p>
+          </div>
+          <div class="pillar-card p2">
+            <span class="pillar-num">2</span>
+            <h3>Traditional knowledge + technology</h3>
+            <p>Synthesize global regenerative land practices with Dhon's existing knowledge. Soil-moisture sensors to calibrate species-specific water needs (avoid over/under-watering). Digital twin of the land bank as a planning and simulation tool.</p>
+          </div>
+          <div class="pillar-card p3">
+            <span class="pillar-num">3</span>
+            <h3>Regenerative agriculture economics</h3>
+            <p>Demonstration units showing viable unit economics for nearby farmers. 100% offtake to Dhon's hotels or partner hotels. Potential to fund farmers directly in exchange for supply-chain surety. Pilots: aquaculture/fishery, high-salinity crops, spirulina/algae, indigenous spinach.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+      <div class="panel full">
+        <h2>DMRV Framework — at a glance</h2>
+        <div class="dmrv-row">
+          <div class="dmrv-col">
+            <h4>Measure</h4>
+            <p>What is changing — soil, water, biodiversity. Georeferenced baseline before earthworks; chain of custody on every record.</p>
+          </div>
+          <div class="dmrv-col">
+            <h4>Report</h4>
+            <p>Formats accessible to both farmers and scientific peers. Maps, trends, unit economics, uncertainty.</p>
+          </div>
+          <div class="dmrv-col">
+            <h4>Verify</h4>
+            <p>Replicability in similar landscapes. Ecological Restoration Alliance (ERA, US-based) already engaged and interested in independent verification.</p>
+          </div>
+        </div>
+        <div class="dmrv-note"><strong>Sequence:</strong> Develop water body first; use excavated mud to level and landscape the site into a 50–60 acre micro-settlement. No fish stocked until facilities, expertise, permits and separate capital are approved.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIS CALCULATOR ============ -->
+  <section id="gis" class="view">
+    <div class="view-header">
+      <h1>GIS Sampling Calculator</h1>
+      <p class="view-lead">See exactly how sampling is laid out on the GIS for each test — PLFA baseline, soil, water, infiltration, vegetation — for existing and new plots. Assay counts round to the nearest even number (minimum 4).</p>
+    </div>
+
+    <div class="gis-layout">
+      <!-- Map canvas -->
+      <div class="map-panel">
+        <div class="map-toolbar">
+          <label class="toolbar-label">Test layer</label>
+          <select id="testLayer" class="toolbar-select">
+            <option value="all">All sampling points</option>
+            <option value="plfa">PLFA microbial profiling (8 pairs)</option>
+            <option value="soil">Soil carbon &amp; land condition (24 sites × 2 depths)</option>
+            <option value="bulk">Bulk-density cores (48)</option>
+            <option value="retention">Retention curves — intact cores (8 base + 6 repeat)</option>
+            <option value="infiltration">Infiltration tests (8 + 2 reference)</option>
+            <option value="moisture">Moisture probes (6 logged) + handheld (12 plots)</option>
+            <option value="vegetation">Vegetation transects (4 × 50 m)</option>
+            <option value="birds">Bird-count points (4)</option>
+            <option value="photo">Photo points (8)</option>
+            <option value="climate">Climate loggers (4) + weather station</option>
+            <option value="wells">Wells (up to 3)</option>
+          </select>
+          <span class="plot-info">50-acre pilot plot · 4 strata · 6 points per stratum</span>
+        </div>
+        <canvas id="gisMap" width="700" height="520"></canvas>
+        <div class="map-legend" id="mapLegend"></div>
+        <div class="map-hint">Strata: Pond/Earthworks · Grading · Productive/Planting · Undisturbed Reference. Toggle a test layer above to see exactly where each sample sits.</div>
+      </div>
+
+      <!-- Calculator panel -->
+      <div class="calc-panel">
+        <div class="calc-card">
+          <h2>PLFA Microbial Profiling — Baseline Cost</h2>
+          <p class="calc-desc">8 paired locations at baseline and matched repeat by default. Total assays must be even. This is not species identification or proof of stable carbon.</p>
+
+          <div class="field-row">
+            <label>Total PLFA assays (even)</label>
+            <input type="number" id="plfaAssays" value="16" min="4" step="2">
+            <span class="unit">assays</span>
+          </div>
+
+          <div class="field-row">
+            <label>Lab price per assay (₹)</label>
+            <input type="number" id="plfaPrice" value="18940" min="0">
+            <span class="unit">₹ / assay</span>
+          </div>
+
+          <div class="field-row">
+            <label>Handling allowance (₹)</label>
+            <input type="number" id="plfaHandling" value="100000" min="0">
+            <span class="unit">₹ provisional</span>
+          </div>
+
+          <div class="field-row">
+            <label>Assumed GST (%)</label>
+            <input type="number" id="plfaGst" value="18" min="0" max="100" step="0.1">
+            <span class="unit">% illustrative</span>
+          </div>
+
+          <hr class="calc-divider">
+
+          <div class="result-row">
+            <span class="result-label">Assay cost</span>
+            <span class="result-value" id="resAssayCost">₹3,03,040</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">+ Handling allowance</span>
+            <span class="result-value" id="resHandling">₹1,00,000</span>
+          </div>
+          <div class="result-row total">
+            <span class="result-label">PLFA before tax</span>
+            <span class="result-value" id="resPlfaTotal">₹4,03,040</span>
+          </div>
+          <hr class="calc-divider">
+          <div class="result-row">
+            <span class="result-label">Estimated GST @ 18%</span>
+            <span class="result-value" id="resGst">₹72,547</span>
+          </div>
+          <div class="result-row total">
+            <span class="result-label">Estimated total incl. tax</span>
+            <span class="result-value big" id="resGrandTotal">₹4,75,587</span>
+          </div>
+
+          <div class="calc-footnote">
+            16 assays: 8 baseline + 8 matched repeats. 16 × ₹18,940 = ₹3,03,040; + ₹1,00,000 handling = ₹4,03,040 before tax.<br>
+            Supplier lists ₹18,940 per soil sample excluding GST, 14–21 days. Sample count is total baseline + repeat, not per round. Frozen dispatch and lab capacity must be agreed.
+          </div>
+        </div>
+
+        <div class="calc-card">
+          <h2>Existing vs New Plot — Baseline Status</h2>
+          <table class="compare-table">
+            <thead>
+              <tr><th>Item</th><th>Existing plot (Dhon)</th><th>New 50-acre pilot</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Rigorous baseline captured</td><td><span class="badge bad-no">No — limited</span></td><td><span class="badge bad-yes">Yes — planned</span></td></tr>
+              <tr><td>Georeferenced soil sampling</td><td><span class="badge bad-no">Partial</span></td><td><span class="badge bad-yes">24 sites × 2 depths</span></td></tr>
+              <tr><td>Carbon-credit readiness</td><td><span class="badge bad-no">Missed enrolment</span></td><td><span class="badge bad-yes">Baseline first</span></td></tr>
+              <tr><td>Water body developed first</td><td><span class="badge bad-no">—</span></td><td><span class="badge bad-yes">Yes — mud reused</span></td></tr>
+              <tr><td>Independent verification (ERA)</td><td><span class="badge bad-no">Reported</span></td><td><span class="badge bad-yes">Engaged</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCOPE ============ -->
+  <section id="scope" class="view">
+    <div class="view-header">
+      <h1>Pilot Scope & Intent</h1>
+      <p class="view-lead">The 50-acre barren site &lt;500 m from Dhon, earmarked for team accommodation and future institutions.</p>
+    </div>
+    <div class="scope-grid">
+      <div class="scope-card">
+        <h3>Site</h3>
+        <p>50-acre barren site, less than 500 meters from Dhon. Earmarked for team accommodation and future institutions.</p>
+      </div>
+      <div class="scope-card">
+        <h3>Goal</h3>
+        <p>Regenerate to match Dhon's green, water-sufficient, food-sufficient standard before next monsoon.</p>
+      </div>
+      <div class="scope-card">
+        <h3>Approach</h3>
+        <p>Fuse traditional knowledge with technology to fast-track regeneration and develop a replicable regional playbook.</p>
+      </div>
+      <div class="scope-card">
+        <h3>Conditions</h3>
+        <p>Water and geology conditions broadly similar across the surrounding region — learnings transfer.</p>
+      </div>
+      <div class="scope-card people-card">
+        <h3>Key people on the ground</h3>
+        <ul>
+          <li><strong>Sunil</strong> — principal driver of the regeneration work</li>
+          <li><strong>Vinod</strong> — leads most plantation work</li>
+        </ul>
+      </div>
+      <div class="scope-card">
+        <h3>School programme</h3>
+        <ul>
+          <li>30 current Dhon School students as minimum participants</li>
+          <li>Village kids from makerspace included</li>
+          <li>Extended Dhon and surrounding village communities invited for moral and societal support from elders</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PILLARS ============ -->
+  <section id="pillars" class="view">
+    <div class="view-header">
+      <h1>Three Pillars of the Engagement</h1>
+      <p class="view-lead">Variables must be controlled; unclear stakeholder asks cause cascading dependency failures. Dhon is funding and driving this as its own project — community members engaged on a need basis, for advice only.</p>
+    </div>
+    <div class="pillar-section">
+      <div class="pillar-card p1">
+        <span class="pillar-num">1</span>
+        <h2>Scientific documentation</h2>
+        <ul>
+          <li>Document the specific methodology and results to produce a publishable white paper (target: Cambridge or equivalent).</li>
+          <li>Baseline was not captured rigorously at Dhon originally; this new site is the opportunity to do it right.</li>
+          <li>Parameters to measure: soil moisture, water retention curves, well levels, and others to be defined.</li>
+          <li>Missed carbon credit enrolment at Dhon due to lack of baseline data — must not repeat this.</li>
+        </ul>
+      </div>
+      <div class="pillar-card p2">
+        <span class="pillar-num">2</span>
+        <h2>Traditional knowledge + technology synthesis</h2>
+        <ul>
+          <li>Research advances in regenerative land practices globally and synthesize with Dhon's existing knowledge.</li>
+          <li>Goal: increase efficiency, reduce cost, or enhance productivity.</li>
+          <li>Example: soil moisture sensors to calibrate species-specific water needs, avoid over/underwatering.</li>
+          <li>Digital twin of the land bank as a planning and simulation tool.</li>
+        </ul>
+      </div>
+      <div class="pillar-card p3">
+        <span class="pillar-num">3</span>
+        <h2>Regenerative agriculture economic models</h2>
+        <ul>
+          <li>Create demonstration projects on the restored land showing viable unit economics for nearby farmers.</li>
+          <li>Supply chain assurance: produce consumed within Dhon's hotels or partner hotels (100% offtake).</li>
+          <li>Potential to fund farmers directly to establish units in exchange for supply chain surety.</li>
+          <li>Pilots to explore: aquaculture/fishery, high-salinity crops, spirulina/algae, indigenous spinach varieties.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DMRV ============ -->
+  <section id="dmrv" class="view">
+    <div class="view-header">
+      <h1>DMRV Framework</h1>
+      <p class="view-lead">Measurement, Reporting, and Verification — mapping the three pillars to a defensible evidence system.</p>
+    </div>
+    <div class="dmrv-grid">
+      <div class="dmrv-card">
+        <h3>Measure — what is changing</h3>
+        <p>Soil, water, biodiversity. Georeferenced baseline captured before earthworks. Chain of custody, lab certificates, sampling depth, observer, instrument calibration, coordinates, photos and uncertainty accompany every record.</p>
+      </div>
+      <div class="dmrv-card">
+        <h3>Report — accessible formats</h3>
+        <p>Operational maps and farmer-friendly summaries, plus scientific datasets, protocols, comparative analyses and uncertainty. Reporting in dhun.life or an approved linked private workspace.</p>
+      </div>
+      <div class="dmrv-card">
+        <h3>Verify — replicability</h3>
+        <p>Independent scrutiny of records and what can reasonably be replicated. Ecological Restoration Alliance (ERA, US-based) already engaged; running DMRV across Panama Canal, Uganda, and other landscapes; interested in independently verifying Dhon's work.</p>
+      </div>
+    </div>
+    <div class="dmrv-note">
+      <strong>Exploration:</strong> ERA is exploring bioaerosol measurement for microcooling effects from transpiration — relevant to climate finance. Bioaerosols are a literature review and feasibility question only in this programme; no sampling or campaign is included in core work.<br>
+      <strong>Sequence:</strong> Develop water body first; use excavated mud to level and landscape the site into a 50–60 acre micro-settlement.
+    </div>
+  </section>
+
+  <!-- ============ NEXT STEPS ============ -->
+  <section id="next" class="view">
+    <div class="view-header">
+      <h1>Next Steps</h1>
+      <p class="view-lead">Immediate actions to move the pilot from plan to ground.</p>
+    </div>
+    <div class="next-steps">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <h3>Send written proposal to Dhon</h3>
+        <p>Covering vision, scope, and approximate time and costs. Owner: Abhinav. Dhon has no ballpark — scope and deliverables should be precisely defined to avoid ambiguity from the start.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <h3>Confirm in-person workshop at Dhin</h3>
+        <p>Proposed date: <strong>29th December</strong>. Key stakeholders will walk the 50-acre site, define success parameters, and align on financials.</p>
+        <p class="fallback">Fallback dates: 30th December or 2nd January; then 8th or 9th January after travel.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <h3>Confirm boundary &amp; baseline hold</h3>
+        <p>Confirm the 50-acre boundary, its relationship to the wider campus, site access, land rights, and approve the pre-excavation baseline hold before any disturbance.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Prepared by Abhinav Dey | FreeDesign · Offline prototype · Illustrative scope and fees, not a quotation · Nothing is sent or published.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
