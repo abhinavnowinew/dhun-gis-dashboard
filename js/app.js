@@ -268,3 +268,90 @@ $('#claimForm')?.addEventListener('submit',e=>{
   $('#claimDrafts')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 renderDrafts();
+
+/* ---------- ALL OF DHUN — one typical day, simultaneous field map ---------- */
+const T=(h,m=0)=>h*60+m;
+const DAYLOCS={
+ bio:{n:'Bioreserve forest & bird points',ll:[26.7103,75.5883],c:'#4338ca'},
+ food:{n:'Food forests / Miyawaki blocks',ll:[26.7072,75.5862],c:'#166534'},
+ farms:{n:'Farms & Dairy (south)',ll:[26.7058,75.5922],c:'#7a5c2e'},
+ haveli:{n:'Haveli hub — data, lab dispatch, decisions',ll:[26.7121,75.5912],c:'#111111'},
+ school:{n:'School & Makerspace — at pilot plot',ll:[26.7149,75.5921],c:'#b45309'},
+ pilot:{n:'50-acre pilot — probes & cover trial',ll:[26.7149,75.5944],c:'#15803d'},
+ pond:{n:'Pilot pond, staff gauge & earthworks',ll:[26.7159,75.5933],c:'#0284c7'},
+ prod:{n:'Production pilots (SE of pilot plot)',ll:[26.7139,75.5956],c:'#be185d'},
+ stables:{n:'Stables — Marwari & Sindhi horses',ll:[26.7126,75.5972],c:'#6b4f2a'},
+ watershed:{n:'Watershed farm ponds (region, SE)',ll:[26.6935,75.6095],c:'#0284c7'},
+ commons:{n:'Forest Project commons (region, SW)',ll:[26.7012,75.5818],c:'#166534'}};
+/* [start,end,loc,title,crew,measurable,effects(counterKey:ratePerHour)] — ILLUSTRATIVE cadence model */
+const DAYEV=[
+ [T(5,30),T(19),  'pilot','Soil probes + climate loggers syncing (continuous)','Devices · 6 probes @15cm + 4 loggers @1.5m','Moisture %, air T/RH — Q1/Q3',{readings:40}],
+ [T(5,30),T(7),   'bio','Dawn bird count — fixed points','BS + steward','Species occurrences, matched effort (C7)',{species:8,photos:4}],
+ [T(6),T(7,30),   'pond','Morning stage gauge + well dipping','ST · SS','Pond stage m, well depth-to-water (C3/C4)',{samples:6,photos:3}],
+ [T(6,30),T(8),   'pilot','Equal-pair irrigation (cover trial)','Sunil + stewards','Litres/pair logged — Q4 oracle fact',{waterL:900,photos:2}],
+ [T(7),T(9),      'food','Plantation watering & survival rounds','Vinod + crew','Plants checked/alive by species',{plants:70,photos:3}],
+ [T(7),T(8),      'bio','Wellness session in the bioreserve','Practitioner + guests','Participant-hours in landscape',{peopleH:12}],
+ [T(7,30),T(9,30),'pilot','Handheld moisture round — 12 plots × 2 depths','ST (fortnightly cadence day)','Moisture @0–15 & 15–30cm (C2)',{samples:14}],
+ [T(8),T(10),     'farms','Farm & dairy rounds — grazing, feeding, soil care','Farm team','Grains/pulses/veg + cattle/poultry care',{tasks:6,photos:2}],
+ [T(8,30),T(11,30),'school','School & Makerspace field session (≥30 students)','Teachers + Sunil','Participant-hours on pilot plot (C12)',{peopleH:30,photos:8}],
+ [T(9),T(11),     'pilot','Infiltration pair tests (campaign window)','SL/ST','mm/hr vs paired control (C1)',{samples:8,photos:3}],
+ [T(9,30),T(11),  'prod','Pilot tending — spirulina, spinach, saline crops, aqua checks','PL + farmers','EC, growth, welfare checks (C8/L1)',{samples:6,kg:8}],
+ [T(7),T(8),      'stables','Stable morning routines','Stable team','Horse care, behaviour records',{tasks:4}],
+ [T(9,30),T(11,30),'pond','Earthworks & baseline-hold supervision (gated)','Engineer + SL sign-off','Pre/post survey extents — no dig before baseline (Q2)',{photos:6}],
+ [T(11),T(12),    'haveli','Frozen-sample dispatch & custody check','ST + lab courier','PLFA/soil custody chain intact',{samples:4,claims:1}],
+ [T(12,30),T(13,30),'haveli','Culinary / hotel delivery quality check','FL + kitchen','Accepted kg vs rejection (Q7/C10)',{kg:25,photos:2}],
+ [T(13),T(15),    'haveli','Data QA — oracle facts & claim checks','DL + independent reviewer','Completeness, calibration, GPS/time (dMRV)',{claims:3}],
+ [T(14),T(16),    'watershed','Watershed pond rotation visits (60 ponds)','Water Project crew','Pond stage/care across 75km²',{tasks:5,photos:6}],
+ [T(14,30),T(16,30),'commons','Forest Project commons — planting & care','Community stewards','Native trees surviving, by site',{plants:40,photos:4}],
+ [T(15),T(17),    'bio','Photo points ×8 + vegetation transects','BS + SS','Cover % & species at fixed effort (C7)',{photos:10,species:3}],
+ [T(16),T(17),    'stables','Stable afternoon routines','Stable team','Horse care records',{tasks:4}],
+ [T(16),T(17,30), 'pilot','Afternoon moisture + probe calibration check','ST','Drift check vs gravimetric (C2)',{samples:10}],
+ [T(17),T(18),    'pond','Evening stage & well levels','ST/SS','Daily Δ vs rain & pumping (Q2)',{samples:6,photos:3}],
+ [T(17,30),T(18,30),'haveli','Day close — claims drafted, tomorrow planned','All leads (Haveli)','Signed-ready claims queued for review',{claims:4}]];
+const COUNTERS=[
+ ['readings','Logger readings synced'],['waterL','Litres applied'],['plants','Plants watered / checked'],
+ ['samples','Samples & readings taken'],['species','Species recorded today'],['peopleH','Participant-hours'],
+ ['photos','Evidence photos'],['claims','Claims drafted / checked'],['kg','kg harvested → delivered'],['tasks','Farm / care tasks']];
+const dayMap=L.map('dayMap').setView([26.7110,75.5915],14);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri World Imagery',maxZoom:19}).addTo(dayMap);
+L.tileLayer('https://basemaps.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85}).addTo(dayMap);
+L.marker(DHUN).addTo(dayMap).bindPopup('<b>Dhun — verified pin</b><br>26.711302, 75.590133 · 500-acre bioreserve');
+L.circle(DHUN,{radius:850,color:'#fff',weight:2,dashArray:'7 6',fillColor:'#2e7d5b',fillOpacity:.06}).addTo(dayMap).bindPopup('Existing 500-acre Dhun (indicative extent — verify boundary)');
+L.polygon([[C[0]-HLAT,C[1]-HLON],[C[0]-HLAT,C[1]+HLON],[C[0]+HLAT,C[1]+HLON],[C[0]+HLAT,C[1]-HLON]],{color:'#fff',weight:2.5,dashArray:'8 6',fillOpacity:.08}).addTo(dayMap).bindPopup('<b>New 50-acre pilot (indicative)</b> — replace with surveyed boundary');
+const dayMarkers={};
+Object.entries(DAYLOCS).forEach(([k,v])=>{
+  dayMarkers[k]=L.circleMarker(v.ll,{radius:9,color:'#fff',weight:2,fillColor:'#9db3a8',fillOpacity:.95}).addTo(dayMap)
+    .bindPopup(`<b>${v.n}</b><br><span id="daypop-${k}">—</span>`);
+});
+$('#dayLegend').innerHTML=Object.values(DAYLOCS).map(v=>`<span>${v.n}</span>`).join('');
+const fmtClock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fmtN=n=>Math.round(n).toLocaleString('en-IN');
+let dayTimer=null;
+function updateDay(now){
+  const active=DAYEV.filter(e=>now>=e[0]&&now<e[1]);
+  const done=DAYEV.filter(e=>now>=e[1]).length;
+  const later=DAYEV.length-done-active.length;
+  $('#dayTime').textContent=fmtClock(now); $('#dayTime2').textContent=fmtClock(now);
+  $('#dayNowCount').textContent=active.length;
+  const sc=$('#dayScrub'); if(+sc.value!==now) sc.value=now;
+  Object.entries(DAYLOCS).forEach(([k,v])=>{
+    const st=active.some(e=>e[2]===k)?'active':(DAYEV.some(e=>e[2]===k&&now>=e[1])?'done':'future');
+    dayMarkers[k].setStyle({radius:st==='active'?13:9,fillColor:st==='active'?v.c:(st==='done'?'#20302a':'#9db3a8'),fillOpacity:st==='future'?.55:.97});
+    const evs=DAYEV.filter(e=>e[2]===k).map(e=>`${fmtClock(e[0])}–${fmtClock(e[1])} ${e[3]}`).join('<br>');
+    const pop=document.getElementById('daypop-'+k); if(pop) pop.innerHTML=evs;
+  });
+  $('#dayNow').innerHTML=active.length?active.map(e=>`<li><b>${e[3]}</b><em>${DAYLOCS[e[2]].n}</em><br>${e[4]} · moves: ${e[5]}</li>`).join(''):'<li><b>Field quiet</b>—between rounds. Loggers keep recording.</li>';
+  $('#dayLater').textContent=`${done} activities done today · ${later} still to come · ${DAYEV.length} scheduled blocks on this illustrative day`;
+  const totals={};
+  DAYEV.forEach(e=>{const el=Math.max(0,Math.min(now,e[1])-e[0])/60; if(el<=0)return;
+    Object.entries(e[6]).forEach(([k,r])=>totals[k]=(totals[k]||0)+el*r);});
+  $('#dayCounters').innerHTML=COUNTERS.map(([k,l])=>`<div class="counter"><b>${fmtN(totals[k]||0)}</b><span>${l}</span></div>`).join('');
+}
+$('#dayScrub').addEventListener('input',e=>updateDay(+e.target.value));
+$('#dayPlay').addEventListener('click',function(){
+  if(dayTimer){clearInterval(dayTimer);dayTimer=null;this.textContent='▶ Play the day';return;}
+  this.textContent='⏸ Pause'; let t=+$('#dayScrub').value; if(t>=1140)t=330;
+  dayTimer=setInterval(()=>{t+=5; if(t>=1140){t=1140;clearInterval(dayTimer);dayTimer=null;$('#dayPlay').textContent='▶ Replay the day';} updateDay(t);},140);
+});
+updateDay(480);
+setTimeout(()=>dayMap.invalidateSize(),350);
