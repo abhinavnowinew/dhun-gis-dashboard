@@ -311,6 +311,8 @@
       <div class="campanel">
         <div class="camstage">
           <video id="camVideo" autoplay playsinline muted></video>
+          <canvas id="detectCanvas" aria-label="Object detection boxes"></canvas>
+          <div class="actionlabel" id="actionLabel" hidden></div>
           <img id="idPreview" alt="Captured specimen preview">
           <div class="livelabel" id="liveLabel" hidden></div>
           <div class="camempty" id="camEmpty">📷 Camera off<br><small>Start camera, upload a photo, or tap a demo specimen below.</small></div>
@@ -319,9 +321,11 @@
           <button class="ix-btn small" id="camStart" type="button">Start camera</button>
           <button class="ix-btn small" id="camCapture" type="button" disabled>Capture &amp; identify</button>
           <button class="ix-btn small ghost" id="liveBtn" type="button" disabled>▶ Live ID from video</button>
+          <button class="ix-btn small ghost" id="detectBtn" type="button" disabled>🎯 Mark objects + actions</button>
           <button class="ix-btn small ghost" id="camStop" type="button" hidden>Stop</button>
           <label class="uploadlab ix-btn small ghost">Upload photo<input type="file" id="idFile" accept="image/*" hidden></label>
         </div>
+        <p class="micstatus" id="detectStatus">Marking off — start camera, then 🎯 Mark objects + actions to outline everything detected and narrate actions.</p>
         <div class="demorow" aria-label="Demo specimens">
           <button type="button" data-demo="assets/id-demo/demo-bird.jpg"><img src="assets/id-demo/demo-bird.jpg" alt="Eurasian jay demo"><span>🐦 Jay</span></button>
           <button type="button" data-demo="assets/id-demo/demo-butterfly.jpg"><img src="assets/id-demo/demo-butterfly.jpg" alt="Monarch butterfly demo"><span>🦋 Monarch</span></button>
@@ -370,6 +374,7 @@
       <div class="agentgrid">
         <div class="agentvideo">
           <video id="agentVideo" autoplay playsinline muted></video>
+          <canvas id="agentDetectCanvas" aria-label="Object detection boxes (agent view)"></canvas>
           <div class="camempty" id="agentEmpty">📹 Agent camera off<br><small>Press “Start camera” above — the same live feed powers this view, Live&nbsp;ID and the agent.</small></div>
         </div>
         <div class="agentchatwrap">

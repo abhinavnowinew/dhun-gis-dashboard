@@ -496,6 +496,7 @@ async function startCamera(){
     const ae=$('#agentEmpty'); if(ae)ae.style.display='none';
     $('#camCapture').disabled=false;$('#camStop').hidden=false;$('#camStart').disabled=true;
     const lb=$('#liveBtn'); if(lb)lb.disabled=false;
+    const db=$('#detectBtn'); if(db)db.disabled=false;
     agentStatus('● Camera live');
     idStatus('Camera live — Capture & identify, turn on Live ID, or ask the Video Agent below.');
     return true;
@@ -507,12 +508,13 @@ async function startCamera(){
   }
 }
 $('#camStart').addEventListener('click',startCamera);
-$('#camStop').addEventListener('click',()=>{stopLive();
+$('#camStop').addEventListener('click',()=>{stopLive();stopDetect();
   if(IDSTATE.stream){IDSTATE.stream.getTracks().forEach(t=>t.stop());IDSTATE.stream=null;}
   const v=$('#camVideo');if(v)v.srcObject=null;
   const av=$('#agentVideo');if(av)av.srcObject=null;
   $('#camCapture').disabled=true;$('#camStop').hidden=true;$('#camStart').disabled=false;
   const lb=$('#liveBtn');if(lb)lb.disabled=true;
+  const db=$('#detectBtn');if(db)db.disabled=true;
   const ll=$('#liveLabel');if(ll)ll.hidden=true;
   if(!IDSTATE.dataURL){const ce=$('#camEmpty');if(ce)ce.style.display='block';}
   const ae=$('#agentEmpty');if(ae)ae.style.display='grid';
@@ -735,3 +737,143 @@ $('#agentAuto')?.addEventListener('change',e=>{
   el.addEventListener('change',()=>{try{sessionStorage.setItem('dhun_'+id,el.value);}catch(e){}});
 });
 agentStatus('Camera off — press Start camera');
+
+/* ---------- OBJECT MARKING + ACTION NARRATION (COCO-SSD boxes + MoveNet pose) ---------- */
+let detectTimer=null,detectOn=false,detectBusy=false,poseTickCount=0,lastAction='',lastAnnounce=0,lastObjKey='',poseHist=[];
+function colorFor(cls){let h=0;for(const c of cls)h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 78% 52%)';}
+async function loadCoco(){
+  if(IDSTATE.coco)return IDSTATE.coco;
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+  try{await window.tf.setBackend('webgl');await window.tf.ready();}catch(e){}
+  IDSTATE.coco=await window.cocoSsd.load({base:'lite_mobilenet_v2'});
+  return IDSTATE.coco;
+}
+async function loadPose(){
+  if(IDSTATE.poseDet)return IDSTATE.poseDet;
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.0/dist/pose-detection.min.js');
+  IDSTATE.poseDet=await window.poseDetection.createDetector(window.poseDetection.SupportedModels.MoveNet,{modelType:'SinglePose.Lightning',enableSmoothing:true});
+  return IDSTATE.poseDet;
+}
+function drawBoxes(canvas,preds,video){
+  if(!canvas||!video||!video.videoWidth)return;
+  const parent=canvas.parentElement;const cw=parent.clientWidth,ch=parent.clientHeight;if(!cw||!ch)return;
+  canvas.width=cw;canvas.height=ch;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,cw,ch);
+  const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(cw/vw,ch/vh),ox=(cw-vw*scale)/2,oy=(ch-vh*scale)/2;
+  const mx=p=>ox+p.x*scale,my=p=>oy+p.y*scale;
+  ctx.font='700 13px Inter, sans-serif';ctx.lineWidth=3;
+  (preds||[]).forEach(p=>{
+    const X=ox+p.bbox[0]*scale,Y=oy+p.bbox[1]*scale,W=p.bbox[2]*scale,H=p.bbox[3]*scale,col=colorFor(p.class);
+    ctx.strokeStyle=col;ctx.strokeRect(X,Y,W,H);
+    const label=p.class+' '+Math.round(p.score*100)+'%';const tw=ctx.measureText(label).width+14;
+    ctx.fillStyle=col;ctx.fillRect(X,Math.max(0,Y-23),tw,23);
+    ctx.fillStyle='#fff';ctx.fillText(label,X+7,Math.max(16,Y-7));
+  });
+  const kps=window._lastPose;
+  if(kps){ctx.fillStyle='#ffd166';kps.forEach(k=>{if(k.score>0.35){ctx.beginPath();ctx.arc(mx(k),my(k),4,0,7);ctx.fill();}});}
+}
+function angleAt(a,b,c){if(!a||!b||!c)return 180;const v1={x:a.x-b.x,y:a.y-b.y},v2={x:c.x-b.x,y:c.y-b.y};const d1=Math.hypot(v1.x,v1.y)||1,d2=Math.hypot(v2.x,v2.y)||1;let cos=(v1.x*v2.x+v1.y*v2.y)/(d1*d2);cos=Math.max(-1,Math.min(1,cos));return Math.acos(cos)*180/Math.PI;}
+function deriveAction(kps){
+  if(!kps||!kps.length)return '';
+  const K=n=>{const k=kps.find(p=>p.name===n);return k&&k.score>0.3?k:null;};
+  const nose=K('nose'),ls=K('left_shoulder'),rs=K('right_shoulder'),lh=K('left_hip'),rh=K('right_hip'),
+        lw=K('left_wrist'),rw=K('right_wrist'),lk=K('left_knee'),rk=K('right_knee'),la=K('left_ankle'),ra=K('right_ankle');
+  if(!ls||!rs)return '';
+  const sw=Math.hypot(ls.x-rs.x,ls.y-rs.y)||1;
+  const shMid={x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2};
+  const hips=[lh,rh].filter(Boolean); const hipMid=hips.length?{x:hips.reduce((s,p)=>s+p.x,0)/hips.length,y:hips.reduce((s,p)=>s+p.y,0)/hips.length}:null;
+  const now=Date.now();
+  const wrists=[['left',lw,ls],['right',rw,rs]].filter(w=>w[1]);
+  poseHist.push({t:now,noseX:nose?nose.x:null,wx:wrists.length?wrists[0][1].x:null});
+  poseHist=poseHist.filter(h=>now-h.t<2600);
+  /* waving: hand up + oscillating x */
+  for(const [side,w] of wrists){
+    if(w&&nose&&w.y<nose.y){
+      const xs=poseHist.map(h=>h.wx).filter(v=>v!=null);
+      if(xs.length>4&&(Math.max(...xs)-Math.min(...xs))>sw*0.7)return '🙋 waving ('+side+' hand)';
+    }
+  }
+  /* pointing / arm extended */
+  for(const [side,w,sh] of wrists){
+    if(!w)continue;const d=Math.hypot(w.x-sh.x,w.y-sh.y);
+    if(d>1.35*sw&&Math.abs(w.y-sh.y)<0.45*d)return '👉 pointing / reaching out ('+side+' arm)';
+  }
+  /* bending */
+  let bending=false;
+  if(hipMid){const ang=Math.atan2(Math.abs(hipMid.x-shMid.x),Math.max(1,hipMid.y-shMid.y))*180/Math.PI;bending=ang>38;}
+  /* reaching down */
+  const knees=[lk,rk].filter(Boolean); const kneeY=knees.length?knees.reduce((s,p)=>s+p.y,0)/knees.length:null;
+  const reachingDown=wrists.some(w=>kneeY&&w[1].y>kneeY);
+  if(bending&&reachingDown)return '🙇 bending over, reaching down';
+  if(bending)return '🙇 bending over';
+  if(reachingDown)return '🦵 reaching down toward the ground';
+  /* crouch / squat (knee flexion) */
+  const ka1=angleAt(lh,lk,la),ka2=angleAt(rh,rk,ra);
+  if(Math.min(ka1,ka2)<112)return '🧎 crouching / squatting';
+  /* arm raised (not waving/pointing) */
+  for(const [side,w,sh] of wrists){if(w&&w.y<sh.y-1.1*sw)return '🙋 raising '+side+' arm up';}
+  /* sitting: hips level with knees, torso upright */
+  if(lh&&lk&&Math.abs(lh.y-lk.y)<0.4*sw&&!bending)return '🪑 sitting (hips level with knees)';
+  /* walking / moving through frame */
+  const noseXs=poseHist.map(h=>h.noseX).filter(v=>v!=null);
+  const ankles=[la,ra].filter(Boolean);
+  if(ankles.length===2&&Math.hypot(ankles[0].x-ankles[1].x,ankles[0].y-ankles[1].y)>1.1*sw)return '🚶 walking';
+  if(noseXs.length>4&&(Math.max(...noseXs)-Math.min(...noseXs))>0.9*sw)return '🚶 moving through frame';
+  return '🧍 standing in view';
+}
+function speakShort(t){const sp=$('#agentSpeak');if(sp&&sp.checked&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,300));u.lang='en-IN';speechSynthesis.speak(u);}catch(e){}}}
+async function detectTick(){
+  if(detectBusy||!IDSTATE.stream)return;
+  const v=$('#camVideo');if(!v||v.readyState<2||!v.videoWidth)return;
+  detectBusy=true;
+  try{
+    const coco=await loadCoco();
+    const preds=await coco.detect(v);
+    drawBoxes($('#detectCanvas'),preds,v);
+    drawBoxes($('#agentDetectCanvas'),preds,$('#agentVideo')||v);
+    let action='';
+    poseTickCount++;
+    if(poseTickCount%2===0){
+      try{const det=await loadPose();const poses=await det.estimatePoses(v);const kps=(poses&&poses[0]&&poses[0].keypoints)||null;
+        window._lastPose=kps;
+        if(kps){drawBoxes($('#detectCanvas'),preds,v);drawBoxes($('#agentDetectCanvas'),preds,$('#agentVideo')||v);}
+        action=deriveAction(kps)||'';
+      }catch(e){window._lastPose=null;}
+    }
+    const objTxt=preds.map(p=>p.class+' '+Math.round(p.score*100)+'%').join(' · ')||'no objects marked yet';
+    const ds=$('#detectStatus');if(ds)ds.textContent='🎯 Marking: '+objTxt+(action?'  |  🕺 '+action:'');
+    const al=$('#actionLabel');if(al){if(action){al.hidden=false;al.textContent=action;}else al.hidden=true;}
+    const now=Date.now(),objKey=preds.map(p=>p.class).sort().join(',');
+    if(action&&action!==lastAction&&now-lastAnnounce>4000){
+      lastAction=action;lastAnnounce=now;
+      const msg='🎯 Action: '+action+' — in frame: '+objTxt+'.';
+      agentMsg(msg,'agent');speakShort(msg);
+    }else if(objKey&&objKey!==lastObjKey&&now-lastAnnounce>8000){
+      lastObjKey=objKey;lastAnnounce=now;
+      const msg='🎯 Marking: '+objTxt+'.';
+      agentMsg(msg,'agent');
+    }
+    if(action)lastAction=action;
+  }catch(e){
+    const ds=$('#detectStatus');if(ds)ds.textContent='Detection failed: '+e.message;
+    stopDetect();
+  }
+  detectBusy=false;
+}
+function startDetect(){
+  if(detectOn||!IDSTATE.stream)return;
+  detectOn=true;const b=$('#detectBtn');if(b)b.textContent='⏸ Stop marking';
+  detectTick();detectTimer=setInterval(detectTick,700);
+  agentMsg('🎯 Marking on — I will outline every object I detect and narrate actions (pointing, bending, waving, crouching…) as they happen.','agent');
+}
+function stopDetect(){
+  if(!detectOn)return;detectOn=false;
+  if(detectTimer){clearInterval(detectTimer);detectTimer=null;}
+  const b=$('#detectBtn');if(b)b.textContent='🎯 Mark objects + actions';
+  ['#detectCanvas','#agentDetectCanvas'].forEach(s=>{const c=$(s);if(c){const x=c.getContext('2d');if(x)x.clearRect(0,0,c.width,c.height);}});
+  const al=$('#actionLabel');if(al)al.hidden=true;
+  const ds=$('#detectStatus');if(ds)ds.textContent='Marking off.';
+}
+$('#detectBtn')?.addEventListener('click',()=>detectOn?stopDetect():startDetect());
