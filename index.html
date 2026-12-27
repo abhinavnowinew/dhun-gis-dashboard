@@ -16,7 +16,7 @@
   <div class="wrap ix-nav-in">
     <a class="ix-brand" href="#top" aria-label="Dhun home"><span class="mark">DF</span><span class="ix-word"><b>Dhun</b><small>× FreeDesign · credits from evidence</small></span></a>
     <nav class="ix-links" aria-label="Main navigation">
-      <a href="#lenses">Solutions</a><a href="#how">Decisions</a><a href="#markets">Markets</a><a href="#developers">Developers</a><a href="#stewards">Stewards</a><a href="#dhunall">All Dhun</a>
+      <a href="#lenses">Solutions</a><a href="#how">Decisions</a><a href="#markets">Markets</a><a href="#developers">Developers</a><a href="#stewards">Stewards</a><a href="#identify">Field ID</a><a href="#dhunall">All Dhun</a>
     </nav>
     <div class="ix-actions">
       <a class="ix-portal" href="#satellite">GIS Portal ↗</a>
@@ -299,6 +299,77 @@
         <p class="caption" id="dayLater"></p>
       </aside>
     </div>
+  </section>
+
+  <!-- ============ FIELD ID — CAMERA + MIC SPECIES IDENTIFICATION ============ -->
+  <section id="identify" class="block">
+    <p class="eyebrow2">Field ID · Camera &amp; microphone · Six identification engines</p>
+    <h2>Point it at anything alive. It names it.</h2>
+    <p class="lead">Capture a plant, insect, bird — anything the camera can see — or record birdsong with the microphone. Identification runs <b>on-device first (MobileNet + BirdNET)</b>, then enriches names through <b>iNaturalist Taxa</b> and the <b>GBIF backbone</b>. Two specialist engines are opt-in with <i>your own</i> free credentials: <b>iNaturalist Computer Vision</b> (your login token — their full 100k+-taxon model is never anonymous) and <b>Pl@ntNet</b> (free key, 87,000 plants). Photos sent to those two services go to their servers; everything else stays on this device. Saved observations join the field log below — the same evidence chain that feeds biodiversity claims (C7).</p>
+
+    <div class="idgrid">
+      <div class="campanel">
+        <div class="camstage">
+          <video id="camVideo" autoplay playsinline muted></video>
+          <img id="idPreview" alt="Captured specimen preview">
+          <div class="camempty" id="camEmpty">📷 Camera off<br><small>Start camera, upload a photo, or tap a demo specimen below.</small></div>
+        </div>
+        <div class="camcontrols">
+          <button class="ix-btn small" id="camStart" type="button">Start camera</button>
+          <button class="ix-btn small" id="camCapture" type="button" disabled>Capture &amp; identify</button>
+          <button class="ix-btn small ghost" id="camStop" type="button" hidden>Stop</button>
+          <label class="uploadlab ix-btn small ghost">Upload photo<input type="file" id="idFile" accept="image/*" hidden></label>
+        </div>
+        <div class="demorow" aria-label="Demo specimens">
+          <button type="button" data-demo="assets/id-demo/demo-bird.jpg"><img src="assets/id-demo/demo-bird.jpg" alt="Eurasian jay demo"><span>🐦 Jay</span></button>
+          <button type="button" data-demo="assets/id-demo/demo-butterfly.jpg"><img src="assets/id-demo/demo-butterfly.jpg" alt="Monarch butterfly demo"><span>🦋 Monarch</span></button>
+          <button type="button" data-demo="assets/id-demo/demo-flower.jpg"><img src="assets/id-demo/demo-flower.jpg" alt="Mexican sunflower demo"><span>🌻 Flower</span></button>
+        </div>
+        <div class="gpsrow">
+          <button class="ix-btn small ghost" id="gpsBtn" type="button">📍 Attach my location</button>
+          <span id="gpsOut">No location attached (optional — used for the field log &amp; BirdNET range filter)</span>
+        </div>
+        <hr>
+        <h4>🎙️ Hear it — birdsong ID (BirdNET)</h4>
+        <p class="micnote">Records up to 10 seconds, then BirdNET (Cornell Lab model, running on-device in a worker) names the birds. First run downloads ~59&nbsp;MB of model. Model licence CC&nbsp;BY-NC-SA — prototype/non-commercial use; credit: Cornell Lab of Ornithology + georg95/birdnet-web port.</p>
+        <div class="camcontrols">
+          <button class="ix-btn small" id="micBtn" type="button">● Record birdsong (10s)</button>
+          <button class="ix-btn small" id="birdIdBtn" type="button" disabled>Identify sound</button>
+          <audio id="micPlay" controls hidden></audio>
+          <a id="micDl" href="#" download="dhun-birdsong.webm" hidden>⬇ audio</a>
+        </div>
+        <p class="micstatus" id="micStatus">Mic idle. Face the sound source, away from wind noise.</p>
+        <p class="micstatus" id="birdProg" aria-live="polite"></p>
+      </div>
+
+      <aside class="enginepanel">
+        <h4>Identification engines — comprehensive stack, honest status</h4>
+        <ul class="engines">
+          <li><div><b>MobileNetV2</b> <span>TensorFlow.js · on-device · no key</span><small>ImageNet classifier (birds/insects/plants subset) — always available fallback. <a href="https://github.com/tensorflow/tfjs-models" target="_blank" rel="noopener">repo ↗</a></small></div><em class="engstat" id="engMobilenet">Loads on first ID</em></li>
+          <li><div><b>iNaturalist Computer Vision</b> <span>120k+ taxa · needs your token</span><small><code>POST /v1/computervision/score_image</code> — anonymous calls return 401 by design. <a href="https://github.com/inaturalist/iNaturalistAPI" target="_blank" rel="noopener">repo ↗</a></small></div><em class="engstat warn" id="engInatcv">Needs your token</em></li>
+          <li><div><b>iNaturalist Taxa API</b> <span>public · no key</span><small>Scientific/common names, taxonomy ancestors, taxon photos, Wikipedia links for every candidate.</small></div><em class="engstat ok" id="engInatTaxa">Ready</em></li>
+          <li><div><b>Pl@ntNet API</b> <span>87,000 plants · free key (500/day)</span><small>Best-in-class plant ID when you paste a free key from my.plantnet.org. <a href="https://github.com/plantnet/my.plantnet" target="_blank" rel="noopener">repo ↗</a></small></div><em class="engstat warn" id="engPlantnet">Needs free key</em></li>
+          <li><div><b>BirdNET (browser worker)</b> <span>6,522 bird species · on-device · mic</span><small>georg95/birdnet-web port of Cornell's BirdNET, TF.js. <a href="https://github.com/georg95/birdnet-web" target="_blank" rel="noopener">repo ↗</a> · <a href="https://github.com/kahst/BirdNET-Analyzer" target="_blank" rel="noopener">BirdNET-Analyzer ↗</a></small></div><em class="engstat" id="engBirdnet">Loads on first sound ID</em></li>
+          <li><div><b>GBIF Backbone</b> <span>public · no key</span><small>Scientific-name matching &amp; taxonomy fallback when iNaturalist has no hit (<code>species/match</code>).</small></div><em class="engstat ok" id="engGbif">Ready</em></li>
+        </ul>
+        <details class="keysbox">
+          <summary>🔑 Your keys (optional, this session only — never uploaded anywhere except the service itself)</summary>
+          <label>iNaturalist API token <small>(<a href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noopener">inaturalist.org/users/api_token</a> while logged in; expires ~24h)</small><input type="password" id="inatToken" placeholder="Paste JWT token (optional)" autocomplete="off"></label>
+          <label>Pl@ntNet API key <small>(free: <a href="https://my.plantnet.org/signup" target="_blank" rel="noopener">my.plantnet.org/signup</a> → settings/api-key)</small><input type="password" id="plantnetKey" placeholder="Paste Pl@ntNet key (optional)" autocomplete="off"></label>
+          <p class="micnote">Stored in <code>sessionStorage</code> only — cleared when the tab closes. Without keys, MobileNet + iNaturalist Taxa + GBIF still identify and enrich.</p>
+        </details>
+        <p class="micnote">⚠ ID is a <b>suggestion</b>, not a determination: confirm unusual records in iNaturalist/Merlin, and never eat/handle a species on this basis alone. ImageNet covers only part of the world's species — iNat/PlantNet engines exist precisely for the rest.</p>
+      </aside>
+    </div>
+
+    <p class="idstatus" id="idStatus" aria-live="polite">Waiting for a specimen…</p>
+    <div class="idresults" id="idResults"></div>
+    <div class="saverow">
+      <button class="ix-btn small" id="saveObs" type="button" disabled>＋ Save top ID to field log</button>
+      <button class="ix-btn small ghost" id="exportLog" type="button">⬇ Export field log (JSON)</button>
+      <span class="micnote">Field-log entries become C7 biodiversity evidence claims (photo + GPS + timestamp + engine + confidence).</span>
+    </div>
+    <div class="fieldlog" id="fieldLog"></div>
   </section>
 
   <!-- QUESTIONS -->

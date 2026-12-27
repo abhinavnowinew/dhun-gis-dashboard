@@ -355,3 +355,239 @@ $('#dayPlay').addEventListener('click',function(){
 });
 updateDay(480);
 setTimeout(()=>dayMap.invalidateSize(),350);
+
+/* ---------- FIELD ID — camera/mic species identification (comprehensive engine stack) ---------- */
+const scriptCache={};
+function loadScript(src){if(scriptCache[src])return scriptCache[src];scriptCache[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('failed '+src));document.head.appendChild(s);});return scriptCache[src];}
+function setEng(id,txt,cls){const e=document.getElementById(id);if(e){e.textContent=txt;e.className='engstat'+(cls?' '+cls:'');}}
+function idStatus(m){const e=$('#idStatus');if(e)e.textContent=m;}
+async function fetchTO(url,opts={},ms=12000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...opts,signal:c.signal});}finally{clearTimeout(t);}}
+const IDSTATE={blob:null,dataURL:null,results:[],gps:null,stream:null,mobilenet:null};
+/* keys: sessionStorage only */
+['inatToken','plantnetKey'].forEach(id=>{
+  const el=document.getElementById(id); if(!el)return;
+  try{el.value=sessionStorage.getItem('dhun_'+id)||'';}catch(e){}
+  el.addEventListener('input',()=>{try{el.value?sessionStorage.setItem('dhun_'+id,el.value):sessionStorage.removeItem('dhun_'+id);}catch(e){}
+    if(id==='inatToken')setEng('engInatcv',el.value.trim()?'Token present — will try':'Needs your token',el.value.trim()?'ok':'warn');
+    if(id==='plantnetKey')setEng('engPlantnet',el.value.trim()?'Key present — will try':'Needs free key',el.value.trim()?'ok':'warn');});
+  if(el.value.trim()){if(id==='inatToken')setEng('engInatcv','Token present — will try','ok');if(id==='plantnetKey')setEng('engPlantnet','Key present — will try','ok');}
+});
+function imgFromURL(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url;});}
+async function downscale(blob){
+  const url=URL.createObjectURL(blob); const img=await imgFromURL(url);
+  const max=1024,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
+  const out=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.87));
+  return {blob:out,dataURL:cv.toDataURL('image/jpeg',0.87),imgEl:img};
+}
+function showPreview(dataURL){const p=$('#idPreview');p.src=dataURL;p.style.display='block';const e=$('#camEmpty');if(e)e.style.display='none';const v=$('#camVideo');if(v&&IDSTATE.stream){/* keep stream behind preview */}}
+/* --- enrichment: iNaturalist Taxa (public) then GBIF (public) --- */
+async function enrich(name){
+  const clean=name.split(',')[0].trim();
+  try{
+    const r=await fetchTO('https://api.inaturalist.org/v1/taxa?q='+encodeURIComponent(clean)+'&per_page=2');
+    if(r.ok){const j=await r.json();const t=j.results&&j.results[0];
+      if(t){setEng('engInatTaxa','Ready ✓ '+t.name,'ok');
+        const anc=(t.ancestors||[]).filter(a=>['kingdom','phylum','class','order','family','genus'].includes(a.rank)).map(a=>a.preferred_common_name||a.name).slice(-3).join(' › ');
+        return {sci:t.name,common:t.preferred_common_name||clean,taxonId:t.id,wiki:t.wikipedia_url||'',photo:t.default_photo&&t.default_photo.url,ancestors:anc};}}
+  }catch(e){}
+  try{
+    const r=await fetchTO('https://api.gbif.org/v1/species/match?name='+encodeURIComponent(clean));
+    if(r.ok){const j=await r.json(); if(j&&(j.scientificName||j.canonicalName)){setEng('engGbif','Ready ✓ match','ok');
+      return {sci:j.canonicalName||j.scientificName,common:clean,taxonId:j.usageKey,wiki:'',photo:'',ancestors:[j.class,j.order,j.family].filter(Boolean).join(' › ')};}}
+  }catch(e){}
+  return {sci:'',common:clean,taxonId:'',wiki:'',photo:'',ancestors:''};
+}
+/* --- engines --- */
+async function runMobilenet(imgEl){
+  setEng('engMobilenet','Loading TF.js…','');
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js');
+  if(!IDSTATE.mobilenet){setEng('engMobilenet','Loading model (~13MB)…','');IDSTATE.mobilenet=await window.mobilenet.load({version:2,alpha:1.0});}
+  setEng('engMobilenet','Ready (on-device)','ok');
+  const preds=await IDSTATE.mobilenet.classify(imgEl,5);
+  return preds.map(p=>({engine:'MobileNet · on-device',rawLabel:p.className,conf:p.probability}));
+}
+async function runInatCV(blob){
+  const tok=($('#inatToken').value||'').trim(); if(!tok) return [];
+  setEng('engInatcv','Scoring…','');
+  const fd=new FormData(); fd.append('image',blob,'specimen.jpg');
+  let j=null,lastErr='';
+  for(const hdr of ['Bearer '+tok,tok]){
+    try{const r=await fetchTO('https://api.inaturalist.org/v1/computervision/score_image',{method:'POST',headers:{Authorization:hdr},body:fd},25000);
+      if(r.ok){j=await r.json();break;} lastErr='HTTP '+r.status;
+      if(r.status!==401)break;
+    }catch(e){lastErr=String(e&&e.message||e);}
+  }
+  if(!j){setEng('engInatcv','Failed: '+lastErr+' (token expired?)','fail');return [];}
+  setEng('engInatcv','Ready ✓ suggestions','ok');
+  const arr=j.results||j.suggestions||j.combined_results||(Array.isArray(j)?j:[]);
+  return arr.slice(0,5).map(x=>{const t=x.taxon||{};return {engine:'iNaturalist CV',common:t.preferred_common_name||t.name||'taxon',sci:t.name||'',conf:(typeof x.score==='number'?x.score:(typeof x.combined_score==='number'?x.combined_score:0)),taxonId:t.id||'',wiki:t.wikipedia_url||'',photo:t.default_photo&&t.default_photo.url,ancestors:''};});
+}
+async function runPlantnet(blob){
+  const key=($('#plantnetKey').value||'').trim(); if(!key) return [];
+  setEng('engPlantnet','Identifying…','');
+  try{
+    const fd=new FormData(); fd.append('images',blob,'specimen.jpg');
+    const r=await fetchTO('https://my-api.plantnet.org/v2/identify/all?api-key='+encodeURIComponent(key),{method:'POST',body:fd},30000);
+    if(!r.ok){setEng('engPlantnet','Failed: HTTP '+r.status,'fail');return [];}
+    const j=await r.json(); setEng('engPlantnet','Ready ✓ plants','ok');
+    return (j.results||[]).slice(0,5).map(x=>{const s=x.species||{};return {engine:'Pl@ntNet',common:(s.commonNames&&s.commonNames[0])||s.scientificNameWithoutAuthor||'plant',sci:s.scientificNameWithoutAuthor||'',conf:x.score||0,taxonId:'',wiki:'',photo:(x.images&&x.images[0]&&x.images[0].url)||'',ancestors:s.family?(s.family.scientificNameWithoutAuthor||''):''};});
+  }catch(e){setEng('engPlantnet','Failed: '+e.message,'fail');return [];}
+}
+function renderResults(list){
+  list.sort((a,b)=>(b.conf||0)-(a.conf||0));
+  $('#idResults').innerHTML=list.length?list.map(r=>`
+   <article class="idcard">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}
+    <div class="ib"><span class="engchip">${esc(r.engine)}</span>
+    <h4>${esc(r.common||r.sci||r.rawLabel||'Unknown')}</h4>
+    ${r.sci?`<div class="sci">${esc(r.sci)}</div>`:''}
+    <div class="confbar"><i style="width:${Math.round((r.conf||0)*100)}%"></i></div><span class="confpct">${Math.round((r.conf||0)*100)}% confidence</span>
+    <div class="meta">${r.ancestors?'Taxonomy: '+esc(r.ancestors)+'<br>':''}${r.taxonId?'Taxon ID: '+esc(String(r.taxonId))+' · ':''}${r.wiki?`<a href="${esc(r.wiki)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:''} <a href="https://www.inaturalist.org/taxa?q=${encodeURIComponent(r.sci||r.common||r.rawLabel||'')}" target="_blank" rel="noopener">iNaturalist taxon ↗</a></div>
+    </div></article>`).join('')
+   :'<p class="micnote">No engine returned a candidate. Try a closer, brighter, single-subject photo — or add the iNaturalist token / Pl@ntNet key for specialist models.</p>';
+}
+async function identify(blob,imgEl,label){
+  IDSTATE.blob=blob; IDSTATE.results=[];
+  $('#saveObs').disabled=true;
+  idStatus('Identifying '+(label||'specimen')+' — MobileNet on-device, then enrichment…');
+  let all=[];
+  try{const m=await runMobilenet(imgEl);
+    for(const p of m.slice(0,3)){const e=await enrich(p.rawLabel);all.push({...p,...e});}
+    all.push(...m.slice(3).map(p=>({...p,common:p.rawLabel.split(',')[0].trim(),sci:'',taxonId:'',wiki:'',photo:'',ancestors:''})));
+  }catch(e){setEng('engMobilenet','Failed: '+e.message,'fail');idStatus('MobileNet failed ('+e.message+'). Specialist engines still trying…');}
+  const [a,b]=await Promise.allSettled([runInatCV(blob),runPlantnet(blob)]);
+  if(a.status==='fulfilled')all.push(...a.value);
+  if(b.status==='fulfilled')all.push(...b.value);
+  /* de-dupe by common+sci keeping highest conf, cap 10 */
+  const seen={}; all.forEach(r=>{const k=((r.sci||r.common||r.rawLabel||'')+'').toLowerCase();if(!seen[k]||(r.conf||0)>(seen[k].conf||0))seen[k]=r;});
+  all=Object.values(seen).slice(0,10);
+  IDSTATE.results=all; renderResults(all);
+  if(all.length){const t=all.slice().sort((x,y)=>(y.conf||0)-(x.conf||0))[0];
+    idStatus('Top suggestion: “'+(t.common||t.sci)+'” — '+t.engine+' · '+Math.round((t.conf||0)*100)+'%. Verify before saving as a record.');
+    $('#saveObs').disabled=false;
+  }else idStatus('No identification returned — check connection/keys, or try a clearer photo.');
+}
+/* --- capture sources --- */
+async function processBlob(blob,label){
+  try{const d=await downscale(blob);IDSTATE.dataURL=d.dataURL;showPreview(d.dataURL);await identify(d.blob,d.imgEl,label);}
+  catch(e){idStatus('Could not process image: '+e.message);}
+}
+$('#camStart').addEventListener('click',async()=>{
+  try{
+    IDSTATE.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const v=$('#camVideo');v.srcObject=IDSTATE.stream;$('#idPreview').style.display='none';$('#camEmpty').style.display='none';
+    $('#camCapture').disabled=false;$('#camStop').hidden=false;$('#camStart').disabled=true;
+    idStatus('Camera live — point at the organism, then Capture & identify.');
+  }catch(e){idStatus('Camera blocked/unavailable ('+e.message+'). Upload a photo instead — same engines.');}
+});
+$('#camStop').addEventListener('click',()=>{if(IDSTATE.stream){IDSTATE.stream.getTracks().forEach(t=>t.stop());IDSTATE.stream=null;}
+  const v=$('#camVideo');v.srcObject=null;$('#camCapture').disabled=true;$('#camStop').hidden=true;$('#camStart').disabled=false;
+  if(!IDSTATE.dataURL)$('#camEmpty').style.display='block';});
+$('#camCapture').addEventListener('click',()=>{
+  const v=$('#camVideo');if(!v.videoWidth){idStatus('Camera frame not ready yet.');return;}
+  const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);
+  cv.toBlob(async b=>{await processBlob(b,'camera capture');},'image/jpeg',0.9);
+});
+$('#idFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)processBlob(f,'uploaded photo');});
+$$('[data-demo]').forEach(btn=>btn.addEventListener('click',async()=>{
+  idStatus('Loading demo specimen…');
+  try{const r=await fetch(btn.dataset.demo);const b=await r.blob();await processBlob(b,'demo specimen');}
+  catch(e){idStatus('Demo load failed: '+e.message);}
+}));
+/* --- GPS --- */
+$('#gpsBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('#gpsOut').textContent='Geolocation not supported on this device.';return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    IDSTATE.gps={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),acc:Math.round(p.coords.accuracy||0)};
+    $('#gpsOut').textContent='📍 '+IDSTATE.gps.lat+', '+IDSTATE.gps.lng+' (±'+IDSTATE.gps.acc+' m) — attached to next saved observation.';
+    if(window._birdWorker&&window._birdReady){window._birdWorker.postMessage({message:'area-scores',latitude:IDSTATE.gps.lat,longitude:IDSTATE.gps.lng});}
+  },e=>{$('#gpsOut').textContent='Location denied: '+e.message+' (you can still identify without GPS).';},{enableHighAccuracy:true,timeout:10000});
+});
+/* --- field log --- */
+function loadLog(){try{return JSON.parse(localStorage.getItem('dhunFieldLog')||'[]')}catch(e){return[]}}
+function renderLog(){
+  const log=loadLog();
+  $('#fieldLog').innerHTML=log.map(x=>`<article class="logcard">${x.img?`<img src="${x.img}" alt="">`:'<div style="height:120px;display:grid;place-items:center;background:#101b15;color:#bfe3cf;font-size:36px">🎙️</div>'}
+   <div class="ib"><b>${esc(x.common||x.sci||'Unknown')}</b>${x.sci?`<div class="sci">${esc(x.sci)}</div>`:''}
+   <span>${esc(x.engine)} · ${Math.round((x.conf||0)*100)}%<br>${new Date(x.ts).toLocaleString('en-IN')}${x.gps?'<br>'+x.gps.lat+', '+x.gps.lng+' (±'+x.gps.acc+'m)':''}</span></div></article>`).join('');
+}
+$('#saveObs').addEventListener('click',async()=>{
+  const top=IDSTATE.results.slice().sort((a,b)=>(b.conf||0)-(a.conf||0))[0]; if(!top)return;
+  let thumb='';
+  if(IDSTATE.dataURL){try{const im=await imgFromURL(IDSTATE.dataURL);const cv=document.createElement('canvas');const sc=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));cv.width=im.naturalWidth*sc;cv.height=im.naturalHeight*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);thumb=cv.toDataURL('image/jpeg',0.75);}catch(e){}}
+  const log=loadLog(); log.unshift({ts:new Date().toISOString(),common:top.common,sci:top.sci,conf:top.conf,engine:top.engine,gps:IDSTATE.gps,img:thumb});
+  try{localStorage.setItem('dhunFieldLog',JSON.stringify(log.slice(0,60)));}catch(e){idStatus('Saved in memory only — storage full/blocked.');}
+  renderLog(); idStatus('Saved to field log: “'+(top.common||top.sci)+'” ('+top.engine+'). Export JSON before clearing browser storage.');
+});
+$('#exportLog').addEventListener('click',()=>{
+  const log=loadLog(); if(!log.length){idStatus('Field log is empty — identify & save something first.');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}));a.download='dhun-field-log.json';a.click();
+});
+renderLog();
+/* --- birdsong: mic -> BirdNET worker --- */
+let birdWorker=null,birdReady=false,audioBuf=null,audioURL=null,recorder=null,recChunks=[],micStream=null;
+function initBirdWorker(){
+  if(birdWorker)return;
+  birdWorker=new Worker('js/birdnet-worker.js'); window._birdWorker=birdWorker;
+  birdWorker.onmessage=async e=>{
+    const d=e.data||{};
+    if(d.message==='loaded'){birdReady=true;window._birdReady=true;setEng('engBirdnet','Ready ✓ on-device','ok');
+      $('#birdProg').textContent='BirdNET ready (6,522 species). ';
+      if(IDSTATE.gps)birdWorker.postMessage({message:'area-scores',latitude:IDSTATE.gps.lat,longitude:IDSTATE.gps.lng});}
+    else if(d.progress!==undefined){$('#birdProg').textContent='BirdNET loading model… '+d.progress+'% (~59MB first time)';}
+    else if(d.message==='area-scores'){$('#birdProg').textContent='BirdNET ready with location filter for '+IDSTATE.gps.lat+', '+IDSTATE.gps.lng+'.';}
+    else if(d.message==='predict'){
+      const preds=(d.prediction||[]).sort((x,y)=>y.confidence-x.confidence).slice(0,8);
+      if(!preds.length){idStatus('BirdNET heard no confident bird in that clip. Record closer/direcly at the bird, or try again dawn.');return;}
+      setEng('engBirdnet','Ready ✓ on-device','ok');
+      idStatus('BirdNET heard '+preds.length+' candidate(s) — enriching names…');
+      const out=[];
+      for(const p of preds){const e=await enrich(p.name||'');out.push({engine:'BirdNET · sound',common:e.common||p.name,sci:e.sci||p.name,conf:p.confidence,taxonId:e.taxonId,wiki:e.wiki,photo:e.photo,ancestors:e.ancestors});}
+      IDSTATE.results=out;renderResults(out);$('#saveObs').disabled=false;
+      idStatus('BirdNET top: “'+(out[0].common||out[0].sci)+'” · '+Math.round(out[0].conf*100)+'%. Confirm with a photo observation where possible.');
+    }
+  };
+  birdWorker.onerror=e=>{setEng('engBirdnet','Failed to load worker','fail');$('#birdProg').textContent='BirdNET worker error — audio still playable/downloadable below.';};
+}
+$('#micBtn').addEventListener('click',async function(){
+  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[]; recorder=new MediaRecorder(micStream);
+    recorder.ondataavailable=e=>recChunks.push(e.data);
+    recorder.onstop=async()=>{
+      micStream.getTracks().forEach(t=>t.stop());
+      this.textContent='● Record birdsong (10s)'; this.disabled=false;
+      const blob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+      audioBuf=await blob.arrayBuffer().catch(()=>null);
+      audioURL=URL.createObjectURL(blob);
+      const pl=$('#micPlay');pl.src=audioURL;pl.hidden=false;
+      const dl=$('#micDl');dl.href=audioURL;dl.hidden=false;
+      $('#birdIdBtn').disabled=false;
+      $('#micStatus').textContent='Recorded '+Math.round(blob.size/1024)+' KB. Press “Identify sound” — or download and use Cornell\'s BirdNET demo.';
+    };
+    recorder.start(); this.textContent='⏹ Stop recording'; $('#micStatus').textContent='🔴 Listening… stay still, point mic at the bird. Auto-stops in 10s.';
+    setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop();},10000);
+  }catch(e){$('#micStatus').textContent='Microphone blocked/unavailable: '+e.message+'. Upload audio in Cornell BirdNET demo instead.';}
+});
+$('#birdIdBtn').addEventListener('click',async()=>{
+  if(!audioBuf){$('#micStatus').textContent='Record something first.';return;}
+  try{
+    initBirdWorker();
+    $('#birdProg').textContent='Decoding audio to 48kHz…';
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new Ctx({sampleRate:48000});
+    const decoded=await ctx.decodeAudioData(audioBuf.slice(0));
+    const ch=decoded.getChannelData(0);
+    const SEG=144000, maxSegs=3;
+    let pcm=new Float32Array(Math.min(ch.length,SEG*maxSegs));
+    pcm.set(ch.subarray(0,pcm.length));
+    if(pcm.length%SEG!==0){const np=new Float32Array(Math.ceil(pcm.length/SEG)*SEG);np.set(pcm);pcm=np;}
+    await ctx.close();
+    if(!birdReady){$('#birdProg').textContent='Waiting for BirdNET model… (see progress)';}
+    const wait=setInterval(()=>{if(birdReady){clearInterval(wait);birdWorker.postMessage({message:'predict',pcmAudio:pcm});}},400);
+    setTimeout(()=>clearInterval(wait),180000);
+  }catch(e){setEng('engBirdnet','Decode failed in this browser','fail');$('#birdProg').textContent='Could not decode this recording format here ('+e.message+'). Download it and run Cornell BirdNET demo / Merlin.';}
+});
