@@ -379,7 +379,8 @@ async function downscale(blob){
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));
   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
   const out=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.87));
-  return {blob:out,dataURL:cv.toDataURL('image/jpeg',0.87),imgEl:img};
+  /* classify the CANVAS (stable pixels) — classifying the <img> after revokeObjectURL was a likely mobile failure */
+  return {blob:out,dataURL:cv.toDataURL('image/jpeg',0.87),el:cv};
 }
 function showPreview(dataURL){const p=$('#idPreview');p.src=dataURL;p.style.display='block';const e=$('#camEmpty');if(e)e.style.display='none';const v=$('#camVideo');if(v&&IDSTATE.stream){/* keep stream behind preview */}}
 /* --- enrichment: iNaturalist Taxa (public) then GBIF (public) --- */
@@ -400,13 +401,20 @@ async function enrich(name){
   return {sci:'',common:clean,taxonId:'',wiki:'',photo:'',ancestors:''};
 }
 /* --- engines --- */
-async function runMobilenet(imgEl){
+async function runMobilenet(target){
   setEng('engMobilenet','Loading TF.js…','');
   await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
   await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js');
-  if(!IDSTATE.mobilenet){setEng('engMobilenet','Loading model (~13MB)…','');IDSTATE.mobilenet=await window.mobilenet.load({version:2,alpha:1.0});}
+  if(!IDSTATE.mobilenet){
+    try{await window.tf.setBackend('webgl');await window.tf.ready();}catch(e){try{await window.tf.setBackend('cpu');}catch(e2){}}
+    setEng('engMobilenet','Loading model (~13MB)…','');IDSTATE.mobilenet=await window.mobilenet.load({version:2,alpha:1.0});}
   setEng('engMobilenet','Ready (on-device)','ok');
-  const preds=await IDSTATE.mobilenet.classify(imgEl,5);
+  let preds;
+  try{preds=await IDSTATE.mobilenet.classify(target,5);}
+  catch(e1){ /* mobile WebGL often fails mid-classify — retry on CPU once */
+    try{await window.tf.setBackend('cpu');preds=await IDSTATE.mobilenet.classify(target,5);setEng('engMobilenet','Ready (CPU fallback)','ok');}
+    catch(e2){throw e1;}
+  }
   return preds.map(p=>({engine:'MobileNet · on-device',rawLabel:p.className,conf:p.probability}));
 }
 async function runInatCV(blob){
@@ -471,20 +479,44 @@ async function identify(blob,imgEl,label){
 }
 /* --- capture sources --- */
 async function processBlob(blob,label){
-  try{const d=await downscale(blob);IDSTATE.dataURL=d.dataURL;showPreview(d.dataURL);await identify(d.blob,d.imgEl,label);}
+  try{const d=await downscale(blob);IDSTATE.dataURL=d.dataURL;showPreview(d.dataURL);await identify(d.blob,d.el,label);}
   catch(e){idStatus('Could not process image: '+e.message);}
 }
-$('#camStart').addEventListener('click',async()=>{
+async function startCamera(){
+  if(IDSTATE.stream)return true;
   try{
-    IDSTATE.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
-    const v=$('#camVideo');v.srcObject=IDSTATE.stream;$('#idPreview').style.display='none';$('#camEmpty').style.display='none';
+    IDSTATE.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});
+    for(const sel of ['#camVideo','#agentVideo']){
+      const v=$(sel); if(!v)continue;
+      v.muted=true; v.playsInline=true; v.srcObject=IDSTATE.stream;
+      try{await v.play();}catch(e){/* iOS: play() may need the tap gesture we already have */}
+    }
+    $('#idPreview').style.display='none';
+    const ce=$('#camEmpty'); if(ce)ce.style.display='none';
+    const ae=$('#agentEmpty'); if(ae)ae.style.display='none';
     $('#camCapture').disabled=false;$('#camStop').hidden=false;$('#camStart').disabled=true;
-    idStatus('Camera live — point at the organism, then Capture & identify.');
-  }catch(e){idStatus('Camera blocked/unavailable ('+e.message+'). Upload a photo instead — same engines.');}
-});
-$('#camStop').addEventListener('click',()=>{if(IDSTATE.stream){IDSTATE.stream.getTracks().forEach(t=>t.stop());IDSTATE.stream=null;}
-  const v=$('#camVideo');v.srcObject=null;$('#camCapture').disabled=true;$('#camStop').hidden=true;$('#camStart').disabled=false;
-  if(!IDSTATE.dataURL)$('#camEmpty').style.display='block';});
+    const lb=$('#liveBtn'); if(lb)lb.disabled=false;
+    agentStatus('● Camera live');
+    idStatus('Camera live — Capture & identify, turn on Live ID, or ask the Video Agent below.');
+    return true;
+  }catch(e){
+    const hint=e&&e.name==='NotAllowedError'?'permission denied — allow camera for this site in browser settings':(e&&e.name==='NotFoundError'?'no camera found on this device':(e&&e.message||e));
+    idStatus('Camera blocked/unavailable ('+hint+'). Upload a photo instead — same engines.');
+    agentStatus('Camera blocked — '+hint);
+    return false;
+  }
+}
+$('#camStart').addEventListener('click',startCamera);
+$('#camStop').addEventListener('click',()=>{stopLive();
+  if(IDSTATE.stream){IDSTATE.stream.getTracks().forEach(t=>t.stop());IDSTATE.stream=null;}
+  const v=$('#camVideo');if(v)v.srcObject=null;
+  const av=$('#agentVideo');if(av)av.srcObject=null;
+  $('#camCapture').disabled=true;$('#camStop').hidden=true;$('#camStart').disabled=false;
+  const lb=$('#liveBtn');if(lb)lb.disabled=true;
+  const ll=$('#liveLabel');if(ll)ll.hidden=true;
+  if(!IDSTATE.dataURL){const ce=$('#camEmpty');if(ce)ce.style.display='block';}
+  const ae=$('#agentEmpty');if(ae)ae.style.display='grid';
+  agentStatus('Camera off');});
 $('#camCapture').addEventListener('click',()=>{
   const v=$('#camVideo');if(!v.videoWidth){idStatus('Camera frame not ready yet.');return;}
   const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);
@@ -591,3 +623,115 @@ $('#birdIdBtn').addEventListener('click',async()=>{
     setTimeout(()=>clearInterval(wait),180000);
   }catch(e){setEng('engBirdnet','Decode failed in this browser','fail');$('#birdProg').textContent='Could not decode this recording format here ('+e.message+'). Download it and run Cornell BirdNET demo / Merlin.';}
 });
+
+/* ---------- LIVE VIDEO ID — classify the video stream continuously ---------- */
+let liveTimer=null,liveBusy=false,liveOn=false;
+async function liveTick(){
+  if(liveBusy||!IDSTATE.stream)return;
+  const v=$('#camVideo'); if(!v||v.readyState<2||!v.videoWidth)return;
+  liveBusy=true;
+  try{
+    const preds=await runMobilenet(v); const top=preds[0]; const ll=$('#liveLabel');
+    if(top&&ll){ll.hidden=false;ll.innerHTML=esc(top.rawLabel.split(',')[0])+' · '+Math.round(top.conf*100)+'%<small>Live MobileNet — tap Capture to enrich & save, or ask the agent below</small>';}
+    if(top&&top.rawLabel!==liveTick._last){liveTick._last=top.rawLabel;
+      const e=await enrich(top.rawLabel);
+      if(e.common&&ll)ll.innerHTML=esc(e.common)+(e.sci?' ('+esc(e.sci)+')':'')+' · '+Math.round(top.conf*100)+'%<small>Live · enriched via iNaturalist</small>';}
+  }catch(e){setEng('engMobilenet','Live failed: '+e.message,'fail');}
+  liveBusy=false;
+}
+function startLive(){if(liveOn||!IDSTATE.stream)return;liveOn=true;const b=$('#liveBtn');if(b)b.textContent='⏸ Live ID on — tap to stop';liveTick();liveTimer=setInterval(liveTick,1400);idStatus('Live ID on — just point. The label updates as you move; Capture saves a full enriched record.');}
+function stopLive(){if(!liveOn)return;liveOn=false;if(liveTimer){clearInterval(liveTimer);liveTimer=null;}const b=$('#liveBtn');if(b)b.textContent='▶ Live ID from video';const ll=$('#liveLabel');if(ll)ll.hidden=true;}
+$('#liveBtn')?.addEventListener('click',()=>liveOn?stopLive():startLive());
+
+/* ---------- VIDEO AGENT — point, ask (type or voice), it answers ---------- */
+function agentStatus(m){const e=$('#agentStatus');if(e)e.textContent=m;}
+function agentMsg(txt,who){const c=$('#agentChat');if(!c)return null;const d=document.createElement('div');d.className='msg '+(who||'agent');d.textContent=txt;c.appendChild(d);c.scrollTop=c.scrollHeight;return d;}
+function grabFrame(){
+  const v=($('#agentVideo')&&$('#agentVideo').videoWidth)?$('#agentVideo'):$('#camVideo');
+  if(!v||!v.videoWidth)return null;
+  const max=1024,sc=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));
+  const cv=document.createElement('canvas');cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);
+  cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+  const dataURL=cv.toDataURL('image/jpeg',0.82);
+  return {dataURL,b64:dataURL.split(',')[1]||''};
+}
+const AGENT_SYS='You are the Dhun field video agent at a regenerative farm in dryland Rajasthan, India. The user is pointing a camera at something and asking about it. Identify what is visible, give your confidence honestly, key field marks, habitat/context in dryland Rajasthan, and practical cautions (toxic, sting, protected, look-alikes). Suggest what monitoring evidence to record. Be concise (under 90 words unless asked for detail). If the image is unclear, say so and say what photo would fix it. Never be certain from a blurry frame.';
+async function localAnswer(q){
+  const v=($('#agentVideo')&&$('#agentVideo').videoWidth)?$('#agentVideo'):$('#camVideo');
+  if(!v||!v.videoWidth)return 'Start the camera first (button above), point me at the subject, then ask again.';
+  const preds=await runMobilenet(v); const top=preds[0];
+  if(!top)return 'I could not classify this frame. Move closer, fill the frame with one subject, and add light.';
+  const e=await enrich(top.rawLabel);
+  let ans='I see a likely '+(e.common||top.rawLabel.split(',')[0])+(e.sci?' ('+e.sci+')':'')+' — MobileNet '+Math.round(top.conf*100)+'%.'+(e.ancestors?'\nTaxonomy: '+e.ancestors+'.':'')+'\nOther guesses: '+preds.slice(1,4).map(p=>p.rawLabel.split(',')[0]+' '+Math.round(p.conf*100)+'%').join(' · ')+'.';
+  ans+='\n(Tip: tap “Capture & identify” above for the full engine stack, or add a Gemini key below for detailed visual answers.)';
+  if(e.wiki&&/habitat|eat|food|where|live|diet|risk|safe|grow|season/i.test(q)){
+    try{const title=decodeURIComponent(e.wiki.split('/wiki/')[1]||'');
+      const r=await fetchTO('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title),{},10000);
+      if(r.ok){const j=await r.json();if(j.extract)ans+='\n\nFrom Wikipedia ('+(j.title||title)+'): '+j.extract.slice(0,420);}}catch(err){}
+  }
+  return ans;
+}
+async function visionLLM(prov,key,model,frame,q){
+  if(prov==='openai'){
+    const m=(model&&model.indexOf('gemini')!==0)?model:'gpt-4o-mini';
+    const r=await fetchTO('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:m,messages:[{role:'system',content:AGENT_SYS},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:frame.dataURL}}]}]})},45000);
+    if(!r.ok)throw new Error('OpenAI HTTP '+r.status+' '+(await r.text()).slice(0,160));
+    const j=await r.json(); return ((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+  }
+  const mdl=model||'gemini-3.5-flash-lite';
+  const body={system_instruction:{parts:[{text:AGENT_SYS}]},contents:[{parts:[{text:q},{inline_data:{mime_type:'image/jpeg',data:frame.b64}}]}]};
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mdl)+':generateContent';
+  let r=await fetchTO(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)},45000);
+  if(!r.ok&&r.status!==404){const r2=await fetchTO(url+'?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},45000); if(r2.ok)r=r2;}
+  if(!r.ok)throw new Error('Gemini HTTP '+r.status+' '+(await r.text()).slice(0,180)+' — check key/model in settings.');
+  const j=await r.json();
+  return (((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')).trim();
+}
+async function askAgent(q,opts){
+  opts=opts||{};
+  if(!opts.auto&&!opts.skipUser)agentMsg(q,'user');
+  const frame=grabFrame();
+  const prov=($('#agentProvider')||{}).value||'gemini';
+  const key=(($('#agentKey')||{}).value||'').trim();
+  const model=(($('#agentModel')||{}).value||'').trim();
+  agentStatus('Thinking…');
+  let answer='';
+  try{
+    if(frame&&prov!=='local'&&key){answer=await visionLLM(prov,key,model,frame,q);}
+    else if(frame){answer=await localAnswer(q)+(prov!=='local'&&!key?'\n\n[No API key set — on-device answer only. Add a free Gemini key in settings for full vision Q&A.]':'');}
+    else answer='The camera is off. Press “Start camera” (or the agent camera button), point me at the subject, then ask.';
+  }catch(e){
+    try{answer=await localAnswer(q);}catch(e2){}
+    answer='Vision provider failed ('+e.message+').\n'+(answer||'On-device engines also failed — check connection and try a clearer frame.');
+  }
+  agentMsg(answer,'agent');
+  agentStatus('● Camera live');
+  const sp=$('#agentSpeak'); if(sp&&sp.checked&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer.replace(/\[.*?\]/g,'').slice(0,450));u.lang='en-IN';speechSynthesis.speak(u);}catch(e){}}
+}
+$('#agentCamBtn')?.addEventListener('click',async()=>{await startCamera();$('#agentPanel')?.scrollIntoView({behavior:'smooth',block:'center'});});
+$('#agentForm')?.addEventListener('submit',e=>{e.preventDefault();const inp=$('#agentQ');const q=inp.value.trim();if(!q)return;inp.value='';askAgent(q);});
+$$('#agentPanel [data-q]').forEach(b=>b.addEventListener('click',()=>askAgent(b.dataset.q)));
+/* voice asking */
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; const btn=$('#agentVoice');
+  if(!SR){if(btn){btn.disabled=true;btn.title='Speech recognition not supported in this browser — type your question.';}return;}
+  const rec=new SR(); rec.lang='en-IN'; rec.interimResults=false; rec.maxAlternatives=1;
+  rec.onresult=e=>{const t=e.results[0][0].transcript; agentMsg(t,'user'); askAgent(t,{skipUser:true});};
+  rec.onerror=e=>agentStatus('Voice error: '+e.error);
+  rec.onend=()=>{if(btn)btn.textContent='🎤 Voice';};
+  btn?.addEventListener('click',()=>{try{btn.textContent='🔴 Listening…';rec.start();agentStatus('Listening — ask your question…');}catch(e){}});
+})();
+/* auto-identify */
+let agentAutoTimer=null;
+$('#agentAuto')?.addEventListener('change',e=>{
+  if(e.target.checked){agentStatus('Auto-ID on — every 6s');agentMsg('👁 Auto-ID on: I will identify the frame every 6 seconds. Toggle off in settings to stop.','agent');
+    agentAutoTimer=setInterval(()=>askAgent('What am I pointing at now? Identify briefly with confidence.',{auto:true}),6000);}
+  else{clearInterval(agentAutoTimer);agentAutoTimer=null;agentStatus(IDSTATE.stream?'● Camera live':'Camera off');}
+});
+/* agent settings persistence (session only) */
+['agentKey','agentProvider','agentModel'].forEach(id=>{
+  const el=document.getElementById(id); if(!el)return;
+  try{const v=sessionStorage.getItem('dhun_'+id); if(v)el.value=v;}catch(e){}
+  el.addEventListener('change',()=>{try{sessionStorage.setItem('dhun_'+id,el.value);}catch(e){}});
+});
+agentStatus('Camera off — press Start camera');

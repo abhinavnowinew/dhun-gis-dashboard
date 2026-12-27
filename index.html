@@ -312,11 +312,13 @@
         <div class="camstage">
           <video id="camVideo" autoplay playsinline muted></video>
           <img id="idPreview" alt="Captured specimen preview">
+          <div class="livelabel" id="liveLabel" hidden></div>
           <div class="camempty" id="camEmpty">📷 Camera off<br><small>Start camera, upload a photo, or tap a demo specimen below.</small></div>
         </div>
         <div class="camcontrols">
           <button class="ix-btn small" id="camStart" type="button">Start camera</button>
           <button class="ix-btn small" id="camCapture" type="button" disabled>Capture &amp; identify</button>
+          <button class="ix-btn small ghost" id="liveBtn" type="button" disabled>▶ Live ID from video</button>
           <button class="ix-btn small ghost" id="camStop" type="button" hidden>Stop</button>
           <label class="uploadlab ix-btn small ghost">Upload photo<input type="file" id="idFile" accept="image/*" hidden></label>
         </div>
@@ -360,6 +362,39 @@
         </details>
         <p class="micnote">⚠ ID is a <b>suggestion</b>, not a determination: confirm unusual records in iNaturalist/Merlin, and never eat/handle a species on this basis alone. ImageNet covers only part of the world's species — iNat/PlantNet engines exist precisely for the rest.</p>
       </aside>
+    </div>
+
+    <!-- VIDEO AGENT -->
+    <div class="agentpanel" id="agentPanel">
+      <div class="agenthead"><h4>🤖 Dhun Video Agent — point, ask, it answers</h4><span id="agentStatus">Camera off</span><button class="ix-btn small" id="agentCamBtn" type="button">📹 Start agent camera</button></div>
+      <div class="agentgrid">
+        <div class="agentvideo">
+          <video id="agentVideo" autoplay playsinline muted></video>
+          <div class="camempty" id="agentEmpty">📹 Agent camera off<br><small>Press “Start camera” above — the same live feed powers this view, Live&nbsp;ID and the agent.</small></div>
+        </div>
+        <div class="agentchatwrap">
+          <div class="agentchat" id="agentChat"><div class="msg agent">Namaste — point me at a plant, insect, bird, soil pit or machine and ask a specific question. Without an API key I answer from the on-device engines (MobileNet + iNaturalist/Wikipedia names). Add a free Gemini key below and I can see the frame and answer properly.</div></div>
+          <div class="agentchips">
+            <button type="button" data-q="What am I pointing at? Identify it and say how sure you are.">What am I pointing at?</button>
+            <button type="button" data-q="Give field marks for ID, where does it live in dry Rajasthan, and anything to be careful about (sting, toxicity, looks-alikes)?">Field marks + risks?</button>
+            <button type="button" data-q="Does this look healthy? What should we record about it for field monitoring?">Healthy? What to record?</button>
+          </div>
+          <form id="agentForm" class="agentform">
+            <input id="agentQ" type="text" placeholder="Ask about what you see… e.g. Is this the same bird as the last one?" autocomplete="off">
+            <button class="ix-btn small" type="submit">Ask</button>
+            <button class="ix-btn small ghost" id="agentVoice" type="button" title="Ask by voice">🎤 Voice</button>
+          </form>
+          <div class="agentsettings">
+            <label>Vision provider
+              <select id="agentProvider"><option value="gemini">Gemini (free key — aistudio.google.com)</option><option value="openai">OpenAI (your key)</option><option value="local">On-device only (no key)</option></select></label>
+            <label>Model <input id="agentModel" value="gemini-3.5-flash-lite"></label>
+            <label class="agentkey">API key <input type="password" id="agentKey" placeholder="Session-only key" autocomplete="off"></label>
+            <label class="chk"><input type="checkbox" id="agentAuto"> Auto-identify every 6s</label>
+            <label class="chk"><input type="checkbox" id="agentSpeak" checked> 🔊 Speak answers</label>
+          </div>
+          <p class="micnote">Frames go only to the provider you pick, only when you ask (or Auto is on). Key stays in <code>sessionStorage</code>. Gemini model field is editable — keys from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> work best with restricted keys.</p>
+        </div>
+      </div>
     </div>
 
     <p class="idstatus" id="idStatus" aria-live="polite">Waiting for a specimen…</p>
